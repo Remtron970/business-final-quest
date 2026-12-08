@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Final Quest</title>
+<meta name="claude:search" content="A study game for a Principles of Business final with 98 practice questions. Players build a cartoon character, then study with flip cards, play a timed quick quiz with combos, or take the full test where each answer locks and is marked right or wrong at once. Earn XP, coins and levels to unlock outfits, like an arcade-style quiz or flashcard game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade, upbeat, never childish about the content
+   IDEA: a downtown "business tower" you climb, one floor per level, coins in your wallet
+   PICTURE: your custom character standing in a lit storefront window, reacting to answers
+   COLOUR and TYPE: deep night-teal ground, gold coin accent, mint for right, coral for wrong; Baloo 2 + Nunito
+   LAYOUT: top HUD bar, hero (character + mode doors), then the active mode panel in one column */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9f4f1,#0d1f24);--panel:light-dark(#ffffff,#15313a);--ink:light-dark(#10292f,#eaf6f3);
+ --mute:light-dark(#4d6a70,#9fbcbf);--line:light-dark(#cfe2de,#24474f);
+ --teal:#127c7a;--teal2:light-dark(#0f5e63,#2bb3ad);--gold:#f5b82e;--gold2:#c98a07;
+ --ok:#1f9d6b;--okbg:light-dark(#dff6ea,#123d2f);--bad:#e2543f;--badbg:light-dark(#fde5e0,#46211c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:800;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hud{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(4vw,14px);background:var(--teal2);color:#fff}
+.hud b{font-family:"Baloo 2";font-size:20px}
+.hud .xp{flex:1 1 160px;height:12px;border-radius:9px;background:#ffffff33;overflow:hidden}
+.hud .xp i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.chip{display:inline-flex;gap:6px;align-items:center;font-weight:800}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,var(--gold) 55%,var(--gold2));box-shadow:inset 0 -2px 0 #0002;flex:none}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
+.stage{position:relative;aspect-ratio:1/1.05;border-radius:26px;overflow:hidden;background:linear-gradient(#1b5a63,#0c3640);box-shadow:0 10px 30px #0003}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.bubble{position:absolute;left:10px;right:10px;top:10px;background:#fff;color:#10292f;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;text-align:center;opacity:0;transform:translateY(-6px);transition:.25s}
+.bubble.on{opacity:1;transform:none}
+.title h1{font-size:clamp(34px,5vw,52px)}
+.title p{color:var(--mute);margin:8px 0 18px;max-width:60ch}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.door{background:var(--panel);border:2px solid var(--line);text-align:left;padding:14px;border-radius:18px;display:grid;gap:4px;transition:transform .15s}
+.door:hover{transform:translateY(-3px);border-color:var(--teal)}
+.door.on{border-color:var(--gold);box-shadow:0 0 0 3px #f5b82e55}
+.door b{font-family:"Baloo 2";font-size:20px}.door span{color:var(--mute);font-size:14px;font-weight:700}
+.panel{margin-top:26px;background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,30px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.btn{background:var(--teal);color:#fff}.btn.gold{background:var(--gold);color:#3b2a00}.btn.ghost{background:transparent;border:2px solid var(--line)}
+.muted{color:var(--mute)}.small{font-size:14px}
+.qnum{font-weight:800;color:var(--teal2);font-size:14px}
+.q{font-size:clamp(19px,2.4vw,24px);font-weight:800;margin:6px 0 16px;line-height:1.3}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--line);padding:12px 14px;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel);border:2px solid var(--line);font-family:"Baloo 2"}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}.opt.bad .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.55}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:700}
+.fb.ok{background:var(--okbg);border-left:6px solid var(--ok)}.fb.bad{background:var(--badbg);border-left:6px solid var(--bad)}
+.fb h3{font-size:22px;margin-bottom:2px}
+.warn{display:inline-block;font-size:13px;font-weight:800;background:#f5b82e33;border-radius:8px;padding:2px 8px;margin-top:6px}
+.bar{height:10px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 16px}.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.timer i{background:var(--gold)}
+.card{min-height:230px;border-radius:20px;border:2px dashed var(--line);padding:20px;display:grid;align-content:center;gap:10px;background:var(--bg);cursor:pointer}
+.card .ans{font-size:22px;font-weight:800;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--bg);border-radius:16px;padding:12px}.stat b{display:block;font-family:"Baloo 2";font-size:30px}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dot{width:34px;height:34px;min-height:0;padding:0;border-radius:9px;font-size:13px;background:var(--bg);border:2px solid var(--line)}
+.dot.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.dot.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.dot.cur{border-color:var(--gold)}
+.shop{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px}
+.cat h3{font-size:20px;margin:14px 0 8px}
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.it{background:var(--bg);border:2px solid var(--line);padding:8px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.it.sel{border-color:var(--gold);box-shadow:0 0 0 3px #f5b82e55}
+.it.lock{opacity:.75}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid #0002;flex:none}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.miss{border-top:2px solid var(--line);padding:12px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#10292f;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;transition:.3s;z-index:9}
+.toast.on{transform:translate(-50%,0);opacity:1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8;width:100%;height:100%}
+.combo{font-family:"Baloo 2";font-size:22px;color:var(--gold2)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .35s}.shake{animation:shake .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:700px){.hero,.shop{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px;width:100%;margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="hud" id="hud"></div>
+<canvas id="fx"></canvas>
+<div class="wrap">
+ <section class="hero">
+  <div class="stage" id="stage"><div class="bubble" id="bubble"></div></div>
+  <div class="title">
+   <h1>Business Final Quest</h1>
+   <p>All 98 questions from the "Practice for Final" quiz. Learn them, race through them, then take the real run. Right answers earn XP and coins you can spend on your character.</p>
+   <div class="doors" id="doors"></div>
+  </div>
+ </section>
+ <section class="panel" id="panel"></section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+// [question, choices, correct index, why, unsure?]
+const Q=[
+["An advantage to a business of filing Chapter 11 bankruptcy is that the process allows the business to",["reorganize.","liquidate.","eliminate taxes.","sell assets."],0,"Chapter 11 = reorganize and keep running. Chapter 7 is the one that liquidates."],
+["The American Red Cross is an example of a(n) __________ corporation.",["hybrid","nonprofit","“S”","“C”"],1,"It exists to serve people, not to earn profit for owners."],
+["One of the characteristics of the form of business ownership known as an LLC is that",["this kind of business can last indefinitely.","it is required to have at least three owners (members).","the IRS collects taxes based on the LLC’s gross income.","the owners’ personal property cannot be taken to pay the business’s debts."],3,"LLC = Limited Liability: owners' personal stuff is protected."],
+["What type of corporation may be owned by just a few people and does not offer its shares for sale to the general public?",["Limited","Franchise","“C”","Private"],3,"Private (closely held) corporations don't sell stock to the public."],
+["Each day, a restaurant sends its used linens to a laundry service to be cleaned and pressed. In economic terms, the laundry service would be classified as a(n) __________ service.",["consumer","ultimate","tangible","industrial"],3,"A business is buying it to run its business, so it's industrial."],
+["What determines whether an economic product is an industrial product or a consumer product?",["The price of the product","Who buys and uses the product","The origin of the product","Who produces the product"],1,"Same pen can be either. It depends on who buys and uses it."],
+["Printer paper and shipping forms used by a business would be classified as industrial",["equipment.","parts.","materials.","supplies."],3,"Supplies are used up running the business but don't become part of a product."],
+["Resources that enable businesses to operate are also known as",["revenues.","inputs.","outputs.","sales."],1,"Resources go IN to production, so they're inputs."],
+["Maintenance, modifications, and use of alternative sources are responses to limited",["capital goods.","human resources.","natural resources.","noneconomic resources."],2,"Natural resources are limited, so businesses conserve and find alternatives."],
+["Over the next few years, members of Generation X and Generation Y are expected to fill many job positions vacated by retiring baby boomers. This is an example of a change in",["workforce demographics.","nonrenewable resources.","automated processes.","new capital goods."],0,"Demographics = the makeup (like age) of the workforce."],
+["A gap between unlimited wants and limited resources creates",["wants.","economics.","scarcity.","resources."],2,"Unlimited wants + limited resources = scarcity."],
+["A manager is willing to accept the production of fewer products as long as her workers produce higher quality products. The manager is making a(n)",["exchange.","distribution.","capital good.","trade-off."],3,"Giving up quantity to get quality is a trade-off."],
+["Water and air are examples of __________ resources, while people are considered to be __________ resources.",["capital; human","physical; mental","mental; natural","natural; human"],3,"Nature gives water and air; people are human resources."],
+["When Jacqueline doesn’t feel like going to the store to buy her textbooks, she orders them online. Which type of utility does this illustrate?",["Form/Task","Time","Place","Possession"],2,"The books come to where she is, so it's place utility.",1],
+["Changing a good’s form involves which of the following:",["Getting the good to the retailer","Adding a new feature to the good","Making sure the good is available early","Providing an easy way to buy the good"],1,"Form utility = changing the product itself, like adding a feature."],
+["What role does utility play in the implementation of the marketing concept?",["A delivery process","A payment method","A cost-saving tool","A satisfaction gauge"],3,"Utility is usefulness, so it measures how well customers are satisfied."],
+["Retailing takes place whenever goods are",["offered for sale.","sold to the ultimate consumer.","exchanged for other goods.","sold in a retail establishment."],1,"Retail = selling to the final (ultimate) consumer, no matter where."],
+["Which of the following statements about wholesale trade businesses is true:",["They operate in areas convenient to ultimate consumers.","They operate only from distribution centers.","They operate only from mail-order warehouses.","They operate from a variety of business premises."],3,"Watch for 'only': wholesalers work from many kinds of locations."],
+["Which of the following describes the services offered by trade industries:",["They are always full line.","They may be limited or full line.","They are always limited.","They vary from day to day."],1,"Avoid 'always' answers: services can be limited or full line."],
+["In recent years, the employment of __________ workers has significantly increased.",["knowledge","agricultural","assembly line","manufacturing"],0,"The economy has shifted toward information and knowledge work."],
+["An example of performing business activities in an “unusual” way is when a business",["offers a new product in a popular product line.","hires an outside firm to perform its marketing.","operates as the link between customers and products.","begins long-term planning and organization."],1,"Outsourcing a core activity to another firm is the unusual way."],
+["Franco’s Bread Shop is introducing a new type of sandwich bread to the community this week. Which of the following describes the business activity that the bread shop will likely partake in before the release:",["Collecting information on last year’s new breads","Promoting the new bread through advertising","Creating a system for storing new bread recipes","Planning for the long-term results of introducing new breads"],1,"Right before a launch, marketing promotes the product."],
+["Which of the following demonstrates the interrelationship among primary business activities:",["A business manager becomes vice president, so their department must adjust to the change.","One business activity changes, so the others must adjust.","A new product is introduced, so business advertisements must adjust.","A business changes its goals, so its strategies and tactics change, too."],1,"Production, marketing and management are linked: change one, the others adjust."],
+["A business creates an organizational design in which no employee has to report to more than one manager at a time. This is following an organizational principle called",["unity of command.","the scalar principle.","span of control.","line authority."],0,"One boss per worker = unity of command."],
+["The amount of teamwork included in an organizational design is often referred to as",["division of labor.","delegation.","staff authority.","lateral relations."],3,"Lateral = side to side, so people working together across the team."],
+["Which of the following terms refers to the flow of authority within an organization:",["Division of labor","Functional structure","Chain of command","Innovation"],2,"Authority flows down the chain of command."],
+["Free exchange of ideas contributes to",["more instances of offshoring.","fewer choices for consumers.","decreased competition.","greater business innovation."],3,"Sharing ideas leads to new ideas, which is innovation."],
+["Which of the following is a true statement about globalization:",["It is a purely economic term.","It has had a minimal impact on the world.","Its pace is slowing down.","It involves the flow of ideas across national borders."],3,"Globalization moves goods, money and ideas across borders."],
+["The highest level of involvement in international business is",["creating a wholly owned subsidiary.","franchising.","licensing.","establishing a multinational corporation."],3,"A multinational corporation operates in many countries, the top of the ladder.",1],
+["Which of the following is a true statement about how technology affects the external business environment:",["Not all businesses are affected by technology.","Businesses must look for updated technology all the time.","Technology is the main way to compete with other businesses.","Certain target markets do not use technological products."],1,"Tech changes constantly, so businesses must keep updating."],
+["Which of the following is a true statement about the external factor of competition:",["Globalization has made competition less intense.","Competition is more influential than political factors.","The goal of competition is to cause other businesses to fail.","Businesses cannot control their competition."],3,"External factors are outside the business's control."],
+["At each organization’s core should be a commitment to",["beating the competition.","expanding globally.","meeting customer needs.","making a profit."],2,"Customers come first; profit follows from meeting their needs."],
+["A business suddenly moves its operations to a new town, leaving its current employees jobless. Its reason for taking this action, which some consider unethical, might be that the action",["benefits the community.","is not illegal.","is committed by unethical employees.","doesn’t hurt anyone."],1,"A common excuse for unethical acts: 'it's not illegal.'"],
+["Which of the following is one of the four pillars of a business’s social responsibility:",["Political responsibility","Economic responsibility","Media responsibility","Universal responsibility"],1,"The 4 pillars: economic, legal, ethical, philanthropic."],
+["Which of the following is a true statement about breaking the law:",["It is acceptable in most industries.","It is necessary for business success.","It will make a company more popular.","It may have different consequences than breaching business ethics."],3,"Breaking a law brings legal penalties; ethics breaches may not."],
+["Seeing the big picture instead of smaller, individual parts is an organizational learning concept known as",["team learning.","shared organizational vision.","personal mastery.","systems thinking."],3,"Big picture = the whole system = systems thinking."],
+["Nic’s company is making some quick changes in response to shifting market conditions. The ability to easily realign its people and resources appropriately is called",["flexibility.","scalability.","visibility.","cohesiveness."],0,"Bending quickly to change = flexibility."],
+["The Polar Bear Publishing Company, a publisher of children’s books, has made adjustments to its promotion and pricing strategies to suit the current market. This is an illustration of which of the following characteristics of an adaptable organization:",["Cohesiveness","Flexibility","Cultural intelligence","Strong leadership"],1,"Adjusting strategies to fit the market = flexibility."],
+["Which of the following cultures has a traditional economic system:",["Villages in the Rocky Mountains","Amazon Rainforest communities","Cuban neighborhoods","Rural areas in Denmark"],1,"Traditional economies follow custom, like isolated rainforest communities."],
+["The most common medium of exchange in modern economic systems is",["capital.","barter.","money.","credit."],2,"Money is what we trade for goods today."],
+["Lack of economic growth is a major problem for __________ economic systems.",["traditional","socialist command","market","communist command"],0,"Traditional economies resist change, so they grow very little.",1],
+["One of the benefits of economic freedom is that it provides individuals with",["equality in the workplace.","the opportunity for success.","a good standard of living.","the right to buy anything."],1,"Freedom gives the chance (not a guarantee) to succeed."],
+["Which of the following is a benefit of the freedom to own private property:",["It encourages people to save and invest.","It allows people to do anything they want to do.","It helps limit our economic choices.","It encourages businesses to be cooperative."],0,"If you can keep what you own, you're motivated to save and invest."],
+["The basic role of the United States government is to",["limit business startups.","increase production.","protect U.S. citizens.","maintain control of prices."],2,"Government's basic job is protecting its citizens."],
+["Which of the following is a general benefit profit provides:",["More products","Better wages","Higher prices","Better supplies"],0,"Profit motivates businesses to make more products for consumers.",1],
+["For each new product it offers, a business seeks",["sellers.","lenders.","investors.","buyers."],3,"A product needs customers, so the business seeks buyers."],
+["The money spent to run a business is called",["operating expense.","cost of goods.","net profit.","gross profit."],0,"Running (operating) costs = operating expenses."],
+["The act of reducing or removing risks by shifting the risk factor to another person or business is referred to as __________ risk.",["transferring","retaining","controlling","avoiding"],0,"Shifting risk to someone else (like insurance) = transferring."],
+["People who go into business know that the business may not succeed. This possibility is referred to as business",["economizing.","retention.","risk.","downsizing."],2,"Possibility of loss = risk."],
+["When a rival’s product on the market reduces sales of your company’s product, your company is experiencing strategic risk caused by",["obsolescence.","regulatory and political issues.","competition.","changing customer needs."],2,"A rival's product = competition."],
+["Requiring a contractor to purchase a surety bond is an example of handling business risk by __________ the risk.",["reducing","preventing","retaining","transferring"],3,"The bond company takes on the risk, so it's transferred."],
+["Businesses can protect themselves from the risk associated with lost shipments by",["purchasing transportation insurance.","inspecting shipments of goods.","selecting resale items carefully.","training receiving personnel."],0,"Insurance pays if the shipment is lost."],
+["In many places, trash pickup is legally controlled by just one company. This is known as",["a regulated monopoly.","price discrimination.","price competition.","nonprice competition."],0,"One company allowed by law, watched by government = regulated monopoly."],
+["Which of the following pieces of legislation prevents monopolies from forming and hinders price fixing:",["Clayton Act","Robinson-Patman Act","Sherman Antitrust Act","Celler-Kefauver Antimerger Act"],2,"Sherman Antitrust Act (1890) is the original anti-monopoly law."],
+["The car industry, the pharmaceutical industry, and the oil industry are all examples of",["market structures.","perfect competition.","oligopolies.","monopolistic competition."],2,"A few huge companies control the market = oligopoly."],
+["When government sets safety standards for the workplace, it is attempting to",["modernize working environments.","minimize risks to employees.","control business.","prohibit excess standards."],1,"Safety rules exist to protect workers from harm."],
+["One way in which government protects private property is to provide",["patents or copyrights.","fire insurance policies.","local governmental programs.","Federal Reserve Banks."],0,"Patents and copyrights protect ideas and creations as property."],
+["Which of the following regulatory agencies would be concerned with price fixing and unfair competitive practices:",["Federal Communications Commission","National Labor Relations Board","Federal Trade Commission","Consumer Product Safety Commission"],2,"The FTC polices fair trade and competition."],
+["Which of the following is the most likely policy that a government would follow to avoid a trade deficit:",["Protectionism","Speculation","Isolationism","Discrimination"],0,"Protectionism limits imports (tariffs, quotas) to protect home industry."],
+["Which of the following is a benefit of global trade:",["An increased trade deficit","Higher prices for goods and services","Stronger trade restrictions","An improved standard of living"],3,"More goods at better prices raises living standards."],
+["Which of the following allows the free movement of goods and services among several North American countries:",["European Union","World Trade Organization","United States-Mexico-Canada Agreement","Consumer Product Safety Commission"],2,"USMCA replaced NAFTA for the U.S., Mexico and Canada."],
+["Millie deals with customers from a certain country on a regular basis. When she meets people from this country in a social setting, she assumes they will be just like all her other customers. This is an example of",["power distance.","uncertainty avoidance.","stereotyping.","ethnocentrism."],2,"Assuming everyone from a group is the same = stereotyping."],
+["The biggest communication issue for businesses engaging in international trade is",["corruption.","power distance.","language.","religion."],2,"Different languages are the #1 communication barrier."],
+["In some cultures, creating relationships during business negotiations is key; in other cultures, negotiators want a signed contract. This illustrates cultural differences in negotiating",["goals.","attitudes.","schedules.","styles."],0,"What they want at the end (relationship vs. contract) is the goal."],
+["A bank denies a business owner’s application for credit saying, “We feel that you would be unable to make the monthly payments because of your other debts.” What financial report did the bank review?",["Budget","Balance sheet","Income statement","Operating budget"],1,"Debts (liabilities) are shown on the balance sheet."],
+["Which of the following presents the first three steps in the accounting cycle in the correct order:",["Post, analyze, and journalize","Analyze, post, and journalize","Analyze, journalize, and post","Post, journalize, and analyze"],2,"Remember A-J-P: Analyze, Journalize, Post."],
+["A creditor is most likely to examine a business’s financial accounting records if the business is",["applying for a bank loan.","selecting a new market.","using cash accounting.","complying with regulations."],0,"Creditors lend money, so they check records before a loan."],
+["The administration of assets refers to decisions about",["investments.","accounting.","spending.","financing."],0,"Managing assets is about what to invest the money in.",1],
+["Which of the following is a measure of how well a business generates cash flow:",["Accounts payable","Accounts receivable","Return on capital","Capital structure"],2,"Return on capital measures how well money put in generates returns.",1],
+["Which of the following is a capital investment decision:",["How to manage inventory","How to handle accounts payable","How to manage cash flow","How to finance investments"],3,"The other three are day-to-day working-capital tasks.",1],
+["The first task in the HR management activity of staffing is",["determining job descriptions.","determining need.","screening and selecting applicants.","recruiting."],1,"First figure out IF you need someone, then describe and recruit."],
+["Which of the following is a reason that the role of HR management is changing:",["Employees place a greater emphasis on work over personal lives.","Business costs are going down.","There is greater diversity in the workforce.","The workforce is younger than ever."],2,"A more diverse workforce changes how HR works."],
+["Which of the following is a purpose of an exit interview:",["To gauge employee attitudes about social issues","To gather further insight into the competition","To gain constructive suggestions for improvement","To negotiate compensation and benefits"],2,"Leaving employees can say honestly what should improve."],
+["Which of the following is the most common reason for businesses to search for ways to make their products better and cheaper:",["Competition","Publicity","E-commerce","Service marketing"],0,"Competitors push you to be better and cheaper."],
+["According to the marketing concept, which option demonstrates customer orientation?",["Convincing a buyer to buy","Researching a firm’s competitors","Finding out what a buyer wants","Advertising the features of a product"],2,"Customer-oriented = start with what the customer wants."],
+["Overall, what does marketing allow us to do?",["Stop buying online","Live our daily lives","Feel better about shopping","Limit our spending"],1,"Marketing gets us the products we use every day."],
+["Wireless networks are now more common due to",["information overload.","government regulations requiring them.","increased competition.","increased distribution of the workforce."],3,"Workers are spread out (remote, mobile), so they need wireless."],
+["Information management can be a challenge because",["there is often not enough information to manage.","there is only one right way to do it.","many people don’t understand what it is.","no one wants to participate in it."],2,"Many people simply don't understand information management."],
+["Which of the following U.S. laws relates to information management:",["The Sherman Antitrust Act","The Sarbanes-Oxley Act","The Landrum-Griffin Act","The Taft-Hartley Act"],1,"Sarbanes-Oxley sets rules for financial records and data."],
+["Which of the following problems is connected to technology:",["Lack of health care","Oil shortages","Inflation","Air pollution"],3,"Factories and cars (technology) create air pollution."],
+["Which of the following is not considered a technological innovation:",["The weather","The wheel","The internet","The cell phone"],0,"Nobody invented the weather."],
+["How can technology make entering foreign markets easier?",["Satellite technology lessens trade barriers.","Businesses can sell products online.","It eliminates shipping costs.","It makes accounting tasks simpler."],1,"Online stores reach customers in any country."],
+["The growth of e-commerce is changing the way companies do business by allowing them to",["be accessible to customers at all times.","communicate with similar organizations.","place high prices on their products.","reduce the services they provide customers."],0,"Online stores are open 24/7."],
+["Which of the following is a tool that can be used to carry out scanning activities:",["Manufacturing equipment","Personnel records","Budgeting software","Market research studies"],3,"Environmental scanning looks outside, using market research."],
+["Which of the following is a factor that relates to the government category of an environmental scan:",["Religious affiliation","Stage of the business cycle","Advances in technology","Import/Export regulations"],3,"Regulations come from government."],
+["Which of the following is an example of how a business or industry has a unique relationship with its environment:",["Demand for skilled nursing care rises as the population ages.","An economy in prosperity will eventually experience recession.","Social and cultural attitudes change over time.","New technology causes new laws to be enacted."],0,"It's the only choice tied to one specific industry."],
+["Complying with environmental laws is part of which operations activity?",["Logistics","Safety and security","Purchasing","Inventory control"],1,"Environmental rules protect people's safety."],
+["The money it takes to keep inventory in stock is called a __________ cost.",["holding","stockout","purchasing","production"],0,"Holding (storing) inventory costs money."],
+["Which form of technology creates tangible prototypes and products?",["Social media","Computer-aided design","Smartphones","3D printing"],3,"3D printing makes physical objects. CAD only designs on screen."],
+["What is an acceptable reason to select a supplier offering the best value but not the lowest price?",["The supplier with the best value is offering a kickback.","The lowest priced supplier doesn’t need the business.","The lowest priced product is of inferior quality.","The supplier offering the best value is a good friend."],2,"Kickbacks and friendship are unethical reasons; poor quality is a real one."],
+["Molly purchases raw materials for a factory that changes the shape or appearance of those materials through a process known as",["affirmation.","specification.","transformation.","negotiation."],2,"Changing shape or appearance = transformation."],
+["Why should a purchasing specialist evaluate supplier performance?",["To determine whether they should use the supplier again","To assist in new product development","To purchase items to sell to wholesalers and retailers","To develop a purchase contract"],0,"Checking how a supplier did tells you whether to use them again."],
+["What kind of conversion process is being used in an automated assembly line that produces soft drinks?",["Batch","Labor-intensive","Unit","Capital-intensive"],3,"Automated = machines (capital) do the work."],
+["What type of production would most likely be used to produce prescription glasses?",["Unit","Batch","Mass","Robotic"],0,"Each pair is custom-made for one person = unit production."],
+["Why is production important to businesses?",["It enables businesses to charge high prices.","It eliminates competition.","It creates goods and services businesses can sell.","It informs businesses about consumers’ needs and wants."],2,"No production means nothing to sell."],
+["Who is normally responsible for purchasing the proper material resources for workers to use in doing their jobs?",["Top-level managers","Middle managers","Supervisory managers","First-line workers"],2,"Supervisors work closest to the workers and get them what they need."],
+["Why should managers know how to do the work of the workers they supervise?",["To have realistic expectations for workers","To coordinate employees’ efforts","To create a team spirit among employees","To establish a chain of command"],0,"Knowing the job means knowing what's fair to expect."],
+["What must managers be able to do if they want employees to understand the business’s goals and be productive?",["Ask questions","Obtain feedback","Communicate clearly","Listen carefully"],2,"For employees to understand, the manager must communicate clearly."]
+];
+const L="ABCD";
+const SKIN=["#ffdbb4","#f1c27d","#d8a26b","#b9784a","#8d5524","#5c3a21"];
+const HAIRC=["#2b1b10","#6b3e1f","#d9a441","#b33a2a","#1a1a1a","#7b5cd6","#2aa39f","#e870a6"];
+const SHIRT=["#127c7a","#e2543f","#3b6fd8","#f5b82e","#7d4fc2","#1f9d6b","#2b2b2b","#ff8fb1"];
+const ITEMS={
+ hair:[["Short",0],["Long",0],["Puffs",0],["Spiky",30],["Bun",30],["Mohawk",60],["Bald",0]],
+ acc:[["None",0],["Glasses",0],["Cap",40],["Headphones",50],["Bow tie",40],["Shades",70],["Crown",150]],
+ bg:[["Office",0],["City night",40],["Sunset",60],["Gold vault",120]]
+};
+let S={name:"",skin:1,hair:0,hairC:0,shirt:0,acc:0,bg:0,xp:0,coins:20,owned:{},hard:[],best:0,test:{i:0,ans:{}},qbest:0};
+try{const s=JSON.parse(localStorage.getItem("bfq1"));if(s)S={...S,...s,test:{i:0,ans:{},...(s.test||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem("bfq1",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lvl=()=>Math.floor(S.xp/100)+1;
+let mood="neutral",mode="home";
+let actx;
+function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type="triangle";o.frequency.setValueAtTime(ok?660:220,t);if(ok)o.frequency.setValueAtTime(990,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.26)}catch(e){}}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800)}
+function say(t){const b=$("bubble");b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),2200)}
+function reward(xp,c){const before=lvl();S.xp+=xp;S.coins+=c;if(lvl()>before){toast("Level up! You're now level "+lvl());burst(120)}save();hud()}
+function hud(){$("hud").innerHTML=`<b>${esc(S.name||"New hire")}</b><span class="chip">Level ${lvl()}</span><div class="xp" title="XP to next level"><i style="width:${S.xp%100}%"></i></div><span class="chip"><span class="coin"></span>${S.coins}</span><span class="chip">Best streak ${S.best}</span>`}
+// ---- avatar ----
+function avatar(){
+ const sk=SKIN[S.skin],hc=HAIRC[S.hairC],sh=SHIRT[S.shirt],h=ITEMS.hair[S.hair][0],a=ITEMS.acc[S.acc][0],bg=ITEMS.bg[S.bg][0];
+ const bgs={"Office":`<rect width="300" height="320" fill="#1b5a63"/><rect x="20" y="30" width="80" height="100" rx="6" fill="#2a7a83"/><rect x="200" y="30" width="80" height="100" rx="6" fill="#2a7a83"/><line x1="60" y1="30" x2="60" y2="130" stroke="#1b5a63" stroke-width="4"/><line x1="240" y1="30" x2="240" y2="130" stroke="#1b5a63" stroke-width="4"/><rect y="250" width="300" height="70" fill="#0c3640"/>`,
+ "City night":`<rect width="300" height="320" fill="#1a1f4a"/><circle cx="240" cy="50" r="18" fill="#fff6c8"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*52}" y="${120+(i%3)*25}" width="46" height="200" fill="#2a3170"/>`).join("")}${[...Array(14)].map((_,i)=>`<rect x="${10+(i*37)%280}" y="${150+(i*23)%80}" width="7" height="9" fill="#f5d36a"/>`).join("")}`,
+ "Sunset":`<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#7a3d8f"/></linearGradient></defs><rect width="300" height="320" fill="url(#sg)"/><circle cx="150" cy="200" r="60" fill="#ffd27a" opacity=".8"/><rect y="250" width="300" height="70" fill="#3d2150"/>`,
+ "Gold vault":`<rect width="300" height="320" fill="#3b2a00"/><circle cx="150" cy="140" r="120" fill="none" stroke="#c98a07" stroke-width="10"/>${[...Array(8)].map((_,i)=>`<circle cx="${30+i*35}" cy="${280-(i%2)*10}" r="16" fill="#f5b82e" stroke="#c98a07" stroke-width="3"/>`).join("")}`}[bg];
+ const back={Long:`<path d="M95 120 Q90 230 110 245 L190 245 Q210 230 205 120 Z" fill="${hc}"/>`,Bun:`<circle cx="150" cy="62" r="22" fill="${hc}"/>`,Puffs:`<circle cx="92" cy="92" r="26" fill="${hc}"/><circle cx="208" cy="92" r="26" fill="${hc}"/>`}[h]||"";
+ const front={Short:`<path d="M100 120 Q100 70 150 70 Q200 70 200 120 Q185 95 150 98 Q115 95 100 120Z" fill="${hc}"/>`,Long:`<path d="M98 130 Q98 68 150 68 Q202 68 202 130 Q190 96 150 96 Q110 96 98 130Z" fill="${hc}"/>`,Puffs:`<path d="M102 115 Q105 75 150 75 Q195 75 198 115 Q180 95 150 96 Q120 95 102 115Z" fill="${hc}"/>`,Spiky:`<path d="M100 118 L104 80 L118 96 L126 66 L140 90 L150 60 L160 90 L174 66 L182 96 L196 80 L200 118 Q150 92 100 118Z" fill="${hc}"/>`,Bun:`<path d="M100 120 Q100 72 150 72 Q200 72 200 120 Q170 92 150 92 Q130 92 100 120Z" fill="${hc}"/>`,Mohawk:`<path d="M138 100 Q140 50 150 44 Q160 50 162 100Z" fill="${hc}"/>`,Bald:""}[h];
+ const eyes=mood==="sad"?`<path d="M125 132 q8 -6 16 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M159 132 q8 -6 16 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>`:mood==="happy"?`<path d="M125 134 q8 -10 16 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M159 134 q8 -10 16 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<circle cx="133" cy="132" r="6" fill="#222"/><circle cx="167" cy="132" r="6" fill="#222"/><circle cx="135" cy="130" r="2" fill="#fff"/><circle cx="169" cy="130" r="2" fill="#fff"/>`;
+ const mouth=mood==="happy"?`<path d="M132 155 Q150 178 168 155 Z" fill="#7a2230"/>`:mood==="sad"?`<path d="M136 166 Q150 154 164 166" stroke="#7a2230" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<path d="M138 158 Q150 166 162 158" stroke="#7a2230" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ const acc={Glasses:`<g fill="none" stroke="#222" stroke-width="3"><circle cx="133" cy="132" r="13"/><circle cx="167" cy="132" r="13"/><line x1="146" y1="132" x2="154" y2="132"/></g>`,Shades:`<path d="M116 124 h68 v6 q-2 16 -16 16 h-6 q-10 0 -12 -12 q-2 12 -12 12 h-6 q-14 0 -16 -16z" fill="#111"/>`,Cap:`<path d="M100 108 Q100 66 150 66 Q200 66 200 108Z" fill="${SHIRT[(S.shirt+2)%8]}"/><path d="M150 104 h66 q4 10 -8 12 h-58z" fill="${SHIRT[(S.shirt+2)%8]}"/>`,Headphones:`<path d="M98 130 Q98 62 150 62 Q202 62 202 130" stroke="#222" stroke-width="8" fill="none"/><rect x="88" y="118" width="18" height="34" rx="8" fill="#e2543f"/><rect x="194" y="118" width="18" height="34" rx="8" fill="#e2543f"/>`,"Bow tie":`<path d="M150 214 l-22 -12 v24z M150 214 l22 -12 v24z" fill="#e2543f"/><circle cx="150" cy="214" r="5" fill="#a8301f"/>`,Crown:`<path d="M112 84 l10 -32 l18 20 l10 -28 l10 28 l18 -20 l10 32z" fill="#f5b82e" stroke="#c98a07" stroke-width="3"/>`}[a]||"";
+ const bounce=mood==="happy"?"translate(0,-6)":mood==="sad"?"translate(0,4)":"";
+ return `<svg viewBox="0 0 300 320" role="img" aria-label="Your character">${bgs}<ellipse cx="150" cy="300" rx="80" ry="10" fill="#0004"/><g transform="${bounce}">${back}<path d="M80 300 Q80 215 150 210 Q220 215 220 300Z" fill="${sh}"/><path d="M80 300 Q80 215 150 210 Q220 215 220 300Z" fill="#fff" opacity=".08"/><rect x="138" y="180" width="24" height="34" rx="8" fill="${sk}"/><ellipse cx="150" cy="135" rx="52" ry="58" fill="${sk}"/><ellipse cx="98" cy="138" rx="9" ry="13" fill="${sk}"/><ellipse cx="202" cy="138" rx="9" ry="13" fill="${sk}"/>${front}${eyes}<circle cx="120" cy="152" r="7" fill="#ff7a7a" opacity=".35"/><circle cx="180" cy="152" r="7" fill="#ff7a7a" opacity=".35"/>${mouth}${acc}</g></svg>`}
+function drawAvatar(){const st=$("stage");const b=$("bubble");st.innerHTML=avatar();st.appendChild(b)}
+function react(ok){mood=ok?"happy":"sad";drawAvatar();const st=$("stage");st.classList.remove("pop","shake");void st.offsetWidth;st.classList.add(ok?"pop":"shake");
+ say(ok?["Nailed it!","Cha-ching!","Big brain!","Promotion time!","Easy money!"][Math.random()*5|0]:["Oof, almost!","Learn it and move on!","We'll get it next time!"][Math.random()*3|0]);
+ beep(ok);clearTimeout(react._t);react._t=setTimeout(()=>{mood="neutral";drawAvatar()},1600)}
+// ---- confetti ----
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
+function burst(n=60){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-10-3,c:["#f5b82e","#127c7a","#e2543f","#3b6fd8","#1f9d6b"][i%5],l:80});if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,7,10)}raf=parts.length?requestAnimationFrame(tick):0}
+// ---- shared question renderer ----
+function qHTML(qi,label,picked){const [q,ch,ans,why,unsure]=Q[qi];const done=picked!==undefined;
+ return `<div class="qnum">${label}</div><div class="q">${esc(q)}</div><div class="opts">${ch.map((c,i)=>{let cl="";if(done){if(i===ans)cl="ok";else if(i===picked)cl="bad";else cl="dim"}return `<button class="opt ${cl}" data-o="${i}" ${done?"disabled":""}><span class="k">${L[i]}</span><span>${esc(c)}</span></button>`}).join("")}</div>${done?`<div class="fb ${picked===ans?"ok":"bad"}"><h3>${picked===ans?"Correct!":"Not quite"}</h3>${picked===ans?"":`Answer: <b>${L[ans]}. ${esc(ch[ans])}</b><br>`}${esc(why)}${unsure?`<br><span class="warn">Best answer from the course material. Double-check this one with your notes.</span>`:""}</div>`:""}`}
+// ---- modes ----
+const DOORS=[["study","Study mode","Flip cards, no pressure"],["quick","Quick quiz","10 random, timed, combos"],["test","Real test","All 98, answers lock"],["char","Character","Customize + shop"]];
+function doors(){$("doors").innerHTML=DOORS.map(d=>`<button class="door ${mode===d[0]?"on":""}" data-m="${d[0]}"><b>${d[1]}</b><span>${d[2]}</span></button>`).join("")}
+$("doors").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)go(b.dataset.m)});
+function go(m){mode=m;clearInterval(QZ.t);doors();({home,study,quick,test,char:charPage})[m]();if(m!=="home")$("panel").scrollIntoView({behavior:"smooth",block:"start"})}
+function home(){const t=Object.keys(S.test.ans).length,c=Object.entries(S.test.ans).filter(([k,v])=>Q[k][2]===v).length;
+ $("panel").innerHTML=`<h2>${S.name?`Welcome back, ${esc(S.name)}`:"Pick a mode to start"}</h2><div class="stats"><div class="stat"><b>${t}/98</b><span class="muted small">Real test answered</span></div><div class="stat"><b>${t?Math.round(c/t*100):0}%</b><span class="muted small">Real test score</span></div><div class="stat"><b>${S.hard.length}</b><span class="muted small">Cards in your "still learning" pile</span></div><div class="stat"><b>${S.qbest}</b><span class="muted small">Quick quiz high score</span></div></div><p class="muted">Tip: go through Study mode once, then Quick quiz until you can get combos, then do the Real test. Questions marked "double-check" are ones where the textbook wording matters, so confirm them with your notes.</p>`}
+// study
+const ST={list:[],i:0,flip:false,pile:"all"};
+function study(){ST.list=(ST.pile==="hard"?S.hard.slice():Q.map((_,i)=>i));ST.i=Math.min(ST.i,Math.max(0,ST.list.length-1));ST.flip=false;drawStudy()}
+function drawStudy(){const p=$("panel");if(!ST.list.length){p.innerHTML=`<h2>Study mode</h2><p class="muted">Your "still learning" pile is empty. Nice work!</p><button class="btn" id="sAll">Study all 98</button>`;$("sAll").onclick=()=>{ST.pile="all";study()};return}
+ const qi=ST.list[ST.i],[q,ch,ans,why,unsure]=Q[qi];
+ p.innerHTML=`<div class="row"><h2>Study mode</h2><span class="sp"></span><button class="btn ghost" id="sPile">${ST.pile==="all"?`Study my pile (${S.hard.length})`:"Study all 98"}</button><button class="btn ghost" id="sShuf">Shuffle</button></div><div class="bar"><i style="width:${(ST.i+1)/ST.list.length*100}%"></i></div><p class="qnum">Card ${ST.i+1} of ${ST.list.length} · Question ${qi+1}</p>
+ <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card"><div class="q" style="margin:0">${esc(q)}</div>${ST.flip?`<div class="ans">${L[ans]}. ${esc(ch[ans])}</div><div>${esc(why)}</div>${unsure?`<span class="warn">Double-check with your notes</span>`:""}`:`<div class="muted small">${ch.map((c,i)=>L[i]+". "+esc(c)).join("<br>")}<br><br><b>Tap the card to flip</b></div>`}</div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="sPrev">Previous</button><span class="sp"></span>${ST.flip?`<button class="btn" style="background:var(--bad)" id="sHard">Still learning</button><button class="btn" style="background:var(--ok)" id="sGot">Got it +2 XP</button>`:`<button class="btn gold" id="sFlip">Flip</button>`}<button class="btn ghost" id="sNext">Next</button></div>`;
+ const flip=()=>{ST.flip=!ST.flip;drawStudy()};$("card").onclick=flip;$("card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+ if($("sFlip"))$("sFlip").onclick=flip;
+ $("sPrev").onclick=()=>{ST.i=(ST.i-1+ST.list.length)%ST.list.length;ST.flip=false;drawStudy()};
+ $("sNext").onclick=()=>{ST.i=(ST.i+1)%ST.list.length;ST.flip=false;drawStudy()};
+ $("sShuf").onclick=()=>{ST.list.sort(()=>Math.random()-.5);ST.i=0;ST.flip=false;drawStudy()};
+ $("sPile").onclick=()=>{ST.pile=ST.pile==="all"?"hard":"all";ST.i=0;study()};
+ if($("sHard"))$("sHard").onclick=()=>{if(!S.hard.includes(qi))S.hard.push(qi);save();toast("Added to your pile");$("sNext").click()};
+ if($("sGot"))$("sGot").onclick=()=>{const was=S.hard.indexOf(qi);if(was>-1){S.hard.splice(was,1);if(ST.pile==="hard"){save();reward(2,0);ST.flip=false;return study()}}reward(2,0);react(true);$("sNext").click()};
+}
+// quick quiz
+const QZ={set:[],i:0,score:0,combo:0,right:0,picked:undefined,left:20,t:0};
+function quick(){const p=$("panel");p.innerHTML=`<h2>Quick quiz</h2><p class="muted">10 random questions, 20 seconds each. Answer fast for bonus points; keep a streak going to build your combo multiplier (up to x4). Questions from your "still learning" pile show up more often.</p><button class="btn gold" id="qGo">Start</button>`;$("qGo").onclick=startQuick}
+function startQuick(){const pool=Q.map((_,i)=>i).sort(()=>Math.random()-.5);const hard=S.hard.slice().sort(()=>Math.random()-.5).slice(0,4);QZ.set=[...new Set([...hard,...pool])].slice(0,10).sort(()=>Math.random()-.5);Object.assign(QZ,{i:0,score:0,combo:0,right:0});nextQuick()}
+function nextQuick(){QZ.picked=undefined;QZ.left=20;drawQuick();clearInterval(QZ.t);QZ.t=setInterval(()=>{QZ.left--;const b=$("tbar");if(b)b.style.width=QZ.left/20*100+"%";if(QZ.left<=0){clearInterval(QZ.t);answerQuick(-1)}},1000)}
+function drawQuick(){const qi=QZ.set[QZ.i];$("panel").innerHTML=`<div class="row"><h2>Quick quiz</h2><span class="sp"></span><span class="combo">${QZ.combo>1?"Combo x"+Math.min(4,QZ.combo):""}</span><b>${QZ.score} pts</b></div><div class="bar timer"><i id="tbar" style="width:${QZ.left/20*100}%"></i></div>${qHTML(qi,`Question ${QZ.i+1} of 10`,QZ.picked)}${QZ.picked!==undefined?`<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn gold" id="qNext">${QZ.i<9?"Next":"See results"}</button></div>`:""}`;
+ document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>answerQuick(+b.dataset.o));if($("qNext")){$("qNext").onclick=()=>{QZ.i++;QZ.i<10?nextQuick():endQuick()};$("qNext").focus()}}
+function answerQuick(o){if(QZ.picked!==undefined)return;clearInterval(QZ.t);const qi=QZ.set[QZ.i],ok=o===Q[qi][2];QZ.picked=o;
+ if(ok){QZ.combo++;QZ.right++;const pts=(100+QZ.left*5)*Math.min(4,QZ.combo);QZ.score+=pts;reward(10,2);if(QZ.combo>S.best){S.best=QZ.combo;save();hud()}if(QZ.combo%3===0)burst(40)}else{QZ.combo=0;if(!S.hard.includes(qi)){S.hard.push(qi);save()}}
+ react(ok);drawQuick();if(o===-1)toast("Time's up!")}
+function endQuick(){const nb=QZ.score>S.qbest;if(nb){S.qbest=QZ.score;save()}reward(QZ.right===10?50:0,QZ.right===10?20:0);if(QZ.right>=8)burst(120);
+ $("panel").innerHTML=`<h2>${QZ.right===10?"Perfect run!":QZ.right>=8?"Great job!":QZ.right>=5?"Solid work!":"Keep practicing!"}</h2><div class="stats"><div class="stat"><b>${QZ.right}/10</b><span class="muted small">Correct</span></div><div class="stat"><b>${QZ.score}</b><span class="muted small">Points${nb?" (new high score!)":""}</span></div><div class="stat"><b>+${QZ.right*2+(QZ.right===10?20:0)}</b><span class="muted small">Coins earned</span></div></div>${QZ.right===10?`<p>Perfect bonus: +50 XP and +20 coins.</p>`:`<p class="muted">Missed questions were added to your "still learning" pile.</p>`}<div class="row"><button class="btn gold" id="qAgain">Play again</button><button class="btn ghost" id="qStudy">Study my pile</button></div>`;
+ $("qAgain").onclick=startQuick;$("qStudy").onclick=()=>{ST.pile="hard";ST.i=0;go("study")}}
+// real test
+function test(){const T=S.test,p=$("panel"),n=Object.keys(T.ans).length,c=Object.entries(T.ans).filter(([k,v])=>Q[k][2]===v).length;
+ if(n===98&&T.i>=98)return testEnd();
+ const qi=Math.min(T.i,97),picked=T.ans[qi];
+ p.innerHTML=`<div class="row"><h2>Real test</h2><span class="sp"></span><b>${c} correct of ${n} answered</b></div><div class="bar"><i style="width:${n/98*100}%"></i></div>${qHTML(qi,`Question ${qi+1} of 98 · Your answer locks once you pick`,picked)}
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="tPrev" ${qi===0?"disabled":""}>Previous</button><span class="sp"></span>${n===98?`<button class="btn gold" id="tEnd">See results</button>`:""}<button class="btn ${picked!==undefined?"gold":"ghost"}" id="tNext" ${qi===97?"disabled":""}>Next</button></div>
+ <details style="margin-top:16px"><summary class="muted" style="cursor:pointer;font-weight:800">Jump to a question</summary><div class="grid">${Q.map((_,i)=>{const a=T.ans[i];return `<button class="dot ${a===undefined?"":a===Q[i][2]?"ok":"bad"} ${i===qi?"cur":""}" data-j="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join("")}</div><button class="btn ghost small" id="tReset">Restart the test</button></details>`;
+ document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>{if(T.ans[qi]!==undefined)return;const o=+b.dataset.o,ok=o===Q[qi][2];T.ans[qi]=o;if(ok)reward(10,2);else{if(!S.hard.includes(qi))S.hard.push(qi);save()}react(ok);test();$("tNext").focus()});
+ $("tPrev").onclick=()=>{T.i=qi-1;save();test()};$("tNext").onclick=()=>{T.i=qi+1;save();test()};
+ if($("tEnd"))$("tEnd").onclick=()=>{T.i=98;save();test()};
+ document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{T.i=+b.dataset.j;save();test()});
+ $("tReset").onclick=()=>resetAsk()}
+function resetAsk(){const p=$("panel");p.insertAdjacentHTML("afterbegin",`<div class="fb bad" id="rz"><b>Restart the real test?</b> Your answers are cleared; your XP and coins stay.<div class="row" style="margin-top:8px"><button class="btn" style="background:var(--bad)" id="rzY">Restart</button><button class="btn ghost" id="rzN">Cancel</button></div></div>`);$("rzY").onclick=()=>{S.test={i:0,ans:{}};save();test()};$("rzN").onclick=()=>$("rz").remove();p.scrollIntoView({behavior:"smooth"})}
+function testEnd(){const T=S.test,c=Object.entries(T.ans).filter(([k,v])=>Q[k][2]===v).length,pct=Math.round(c/98*100),miss=Q.map((_,i)=>i).filter(i=>T.ans[i]!==Q[i][2]);
+ if(!T.paid){T.paid=1;reward(pct>=90?150:pct>=80?100:50,pct>=90?60:30);burst(150)}
+ $("panel").innerHTML=`<h2>${pct>=90?"Boss level! You're ready.":pct>=80?"Promotion earned!":pct>=70?"Getting there!":"Training continues!"}</h2><div class="stats"><div class="stat"><b>${c}/98</b><span class="muted small">Correct</span></div><div class="stat"><b>${pct}%</b><span class="muted small">Score</span></div><div class="stat"><b>${miss.length}</b><span class="muted small">To review</span></div></div><div class="row"><button class="btn gold" id="eStudy">Study what I missed</button><button class="btn ghost" id="eRe">Retake the test</button></div><h3 style="margin:22px 0 4px">Review: questions you missed</h3>${miss.length?miss.map(i=>`<div class="miss"><div class="qnum">Question ${i+1}</div><b>${esc(Q[i][0])}</b><div style="color:var(--bad)">You picked: ${esc(Q[i][1][T.ans[i]]??"—")}</div><div style="color:var(--ok);font-weight:800">Answer: ${esc(Q[i][1][Q[i][2]])}</div><div class="muted small">${esc(Q[i][3])}</div></div>`).join(""):`<p>None. Perfect score!</p>`}`;
+ $("eStudy").onclick=()=>{miss.forEach(i=>{if(!S.hard.includes(i))S.hard.push(i)});save();ST.pile="hard";ST.i=0;go("study")};
+ $("eRe").onclick=()=>{S.test={i:0,ans:{}};save();test()}}
+// character
+function charPage(){const p=$("panel");
+ const sw=(arr,key)=>`<div class="items">${arr.map((c,i)=>`<button class="it ${S[key]===i?"sel":""}" data-k="${key}" data-i="${i}" aria-label="Color ${i+1}"><span class="sw" style="background:${c}"></span></button>`).join("")}</div>`;
+ const it=(cat,key)=>`<div class="items">${ITEMS[cat].map(([n,cost],i)=>{const own=!cost||S.owned[cat+i];return `<button class="it ${S[key]===i?"sel":""} ${own?"":"lock"}" data-k="${key}" data-i="${i}" data-cat="${cat}" data-cost="${own?0:cost}">${esc(n)}${own?"":` <span class="coin"></span>${cost}`}</button>`}).join("")}</div>`;
+ p.innerHTML=`<div class="shop"><div><h2>Your character</h2><p class="muted small">Earn coins by getting answers right, then unlock styles here. You have <b>${S.coins}</b> coins.</p><label class="small" for="nm"><b>Name</b></label><br><input type="text" id="nm" maxlength="18" value="${esc(S.name)}" placeholder="Type a name"></div>
+ <div class="cat"><h3>Skin tone</h3>${sw(SKIN,"skin")}<h3>Hair style</h3>${it("hair","hair")}<h3>Hair color</h3>${sw(HAIRC,"hairC")}<h3>Outfit color</h3>${sw(SHIRT,"shirt")}<h3>Accessory</h3>${it("acc","acc")}<h3>Background</h3>${it("bg","bg")}</div></div>`;
+ $("nm").oninput=e=>{S.name=e.target.value;save();hud()};
+ p.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=+b.dataset.i,cost=+(b.dataset.cost||0);
+  if(cost){if(S.coins<cost){toast(`You need ${cost-S.coins} more coins`);beep(false);return}S.coins-=cost;S.owned[b.dataset.cat+i]=1;toast("Unlocked!");burst(50)}
+  S[k]=i;save();hud();mood="happy";drawAvatar();setTimeout(()=>{mood="neutral";drawAvatar()},900);charPage()})}
+hud();drawAvatar();doors();home();
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k="abcd".indexOf(e.key.toLowerCase());if(k>-1&&(mode==="quick"||mode==="test")){const b=document.querySelector(`#panel .opt[data-o="${k}"]:not(:disabled)`);if(b)b.click()}});
+}
+</script>
+</body>
+</html>
