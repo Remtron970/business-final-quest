@@ -20,6 +20,8 @@ create table comments (
 alter table comments enable row level security;
 create policy "anyone can read visible posts" on comments for select to anon using (hidden = false);
 create policy "anyone can post" on comments for insert to anon with check (hidden = false);
+grant select, insert on public.comments to anon;
+grant usage on all sequences in schema public to anon;
 ```
 
 ## Reading and removing posts

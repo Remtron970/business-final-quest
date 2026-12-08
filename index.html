@@ -655,7 +655,7 @@ $("wipe").onclick=()=>{go("home");ask($("view"),"Reset everything?","This clears
 addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k="abcd".indexOf(e.key.toLowerCase());if(k>-1&&(mode==="quick"||mode==="test")){const b=document.querySelector(`#panel .opt[data-o="${k}"]:not(:disabled)`);if(b)b.click()}});
 
 // ---- suggestion board (shared, stored in Supabase) ----
-const BOARD={url:"",key:""};
+const BOARD={url:"https://hvavaxehashkvlxwhkjc.supabase.co",key:"sb_publishable_Ad1MsnMHUVwEcxUELlEsfQ__R1n58xW"};
 const KN={idea:"Idea",class:"Class request",question:"Question"};
 const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg\w*|fag\w*|retard\w*|slut|whore|pussy|bastard)\b/gi;
 let posts=[],bErr="",bKind="idea",bPoll=0;
