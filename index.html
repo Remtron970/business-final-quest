@@ -4,57 +4,96 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Business Final Quest</title>
-<meta name="claude:search" content="A study game for a Principles of Business final with 98 practice questions. Players build a cartoon character, then study with flip cards, play a timed quick quiz with combos, or take the full test where each answer locks and is marked right or wrong at once. Earn XP, coins and levels to unlock outfits, like an arcade-style quiz or flashcard game.">
+<meta name="claude:search" content="A study game for a Principles of Business final with 98 practice questions. Players enter a name, build a cartoon character, then use tabs to study with flip cards, play a timed quick quiz with combos, or take the full test where each answer locks and is marked right or wrong at once. Earn XP, coins and levels to unlock outfits, like an arcade-style quiz or flashcard game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful arcade, upbeat, never childish about the content
    IDEA: a downtown "business tower" you climb, one floor per level, coins in your wallet
-   PICTURE: your custom character standing in a lit storefront window, reacting to answers
+   PICTURE: your custom character in a lit storefront window beside every page, reacting to answers
    COLOUR and TYPE: deep night-teal ground, gold coin accent, mint for right, coral for wrong; Baloo 2 + Nunito
-   LAYOUT: top HUD bar, hero (character + mode doors), then the active mode panel in one column */
+   LAYOUT: sticky top bar with tabs, character card on the left, the active page on the right, footer */
 :root{color-scheme:light dark;
  --bg:light-dark(#e9f4f1,#0d1f24);--panel:light-dark(#ffffff,#15313a);--ink:light-dark(#10292f,#eaf6f3);
  --mute:light-dark(#4d6a70,#9fbcbf);--line:light-dark(#cfe2de,#24474f);
- --teal:#127c7a;--teal2:light-dark(#0f5e63,#2bb3ad);--gold:#f5b82e;--gold2:#c98a07;
+ --teal:#127c7a;--teal2:light-dark(#0f5e63,#0b4a4f);--gold:#f5b82e;--gold2:#c98a07;
  --ok:#1f9d6b;--okbg:light-dark(#dff6ea,#123d2f);--bad:#e2543f;--badbg:light-dark(#fde5e0,#46211c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
 h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:800;color:inherit}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.hud{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(4vw,14px);background:var(--teal2);color:#fff}
-.hud b{font-family:"Baloo 2";font-size:20px}
-.hud .xp{flex:1 1 160px;height:12px;border-radius:9px;background:#ffffff33;overflow:hidden}
-.hud .xp i{display:block;height:100%;background:var(--gold);transition:width .4s}
-.chip{display:inline-flex;gap:6px;align-items:center;font-weight:800}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--teal2);color:#fff;box-shadow:0 4px 18px #0003}
+.topin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;background:none;padding:0;color:#fff}
+.brand b{font-family:"Baloo 2";font-size:22px;white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;justify-content:center}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:transparent;color:#d7efec;padding:8px 14px;border-radius:12px;display:flex;gap:7px;align-items:center}
+.tab svg{width:18px;height:18px}
+.tab:hover{background:#ffffff1a;color:#fff}
+.tab.on{background:#fff;color:var(--teal2)}
+.chips{display:flex;gap:14px;align-items:center;font-weight:800;margin-left:auto}
+.chip{display:inline-flex;gap:6px;align-items:center;font-weight:800;white-space:nowrap}
 .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,var(--gold) 55%,var(--gold2));box-shadow:inset 0 -2px 0 #0002;flex:none}
-.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
-.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
-.stage{position:relative;aspect-ratio:1/1.05;border-radius:26px;overflow:hidden;background:linear-gradient(#1b5a63,#0c3640);box-shadow:0 10px 30px #0003}
+/* layout */
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,34px) max(4vw,14px) 50px}
+.layout{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:start}
+.side{position:sticky;top:86px;display:grid;gap:14px}
+.stage{position:relative;aspect-ratio:1/1.05;border-radius:26px;overflow:hidden;background:#0c3640;box-shadow:0 10px 30px #0003}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
-.bubble{position:absolute;left:10px;right:10px;top:10px;background:#fff;color:#10292f;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;text-align:center;opacity:0;transform:translateY(-6px);transition:.25s}
+.bubble{position:absolute;left:10px;right:10px;top:10px;background:#fff;color:#10292f;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;text-align:center;opacity:0;transform:translateY(-6px);transition:.25s;z-index:1}
 .bubble.on{opacity:1;transform:none}
-.title h1{font-size:clamp(34px,5vw,52px)}
-.title p{color:var(--mute);margin:8px 0 18px;max-width:60ch}
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.door{background:var(--panel);border:2px solid var(--line);text-align:left;padding:14px;border-radius:18px;display:grid;gap:4px;transition:transform .15s}
-.door:hover{transform:translateY(-3px);border-color:var(--teal)}
-.door.on{border-color:var(--gold);box-shadow:0 0 0 3px #f5b82e55}
-.door b{font-family:"Baloo 2";font-size:20px}.door span{color:var(--mute);font-size:14px;font-weight:700}
-.panel{margin-top:26px;background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,30px)}
+.me{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+.me h3{font-size:24px}
+.me .lv{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:var(--mute);margin-top:6px}
+.xp{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 10px}
+.xp i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.me .row{gap:16px}
+.phead{margin-bottom:18px}
+.phead h1{font-size:clamp(32px,4.4vw,46px)}
+.phead p{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,30px)}
+.view{animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{flex:1}
-.btn{background:var(--teal);color:#fff}.btn.gold{background:var(--gold);color:#3b2a00}.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn{background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.btn.gold{background:var(--gold);color:#3b2a00}.btn.ghost{background:transparent;border:2px solid var(--line)}
 .muted{color:var(--mute)}.small{font-size:14px}
-.qnum{font-weight:800;color:var(--teal2);font-size:14px}
+/* home */
+.welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;border-radius:26px;padding:clamp(20px,3.4vw,36px);color:#fff;background:linear-gradient(135deg,#127c7a,#0b4a4f);position:relative;overflow:hidden}
+.welcome::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:26px solid #ffffff12}
+.welcome h1{font-size:clamp(32px,4.6vw,50px)}
+.welcome p{color:#d7efec;margin:8px 0 18px;max-width:52ch}
+.ring{position:relative;width:140px;height:140px;z-index:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-family:"Baloo 2";font-size:34px;display:block}
+.sec{margin:30px 0 12px;font-size:26px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.mode{background:var(--panel);border:2px solid var(--line);text-align:left;padding:18px;border-radius:20px;display:grid;gap:6px;align-content:start;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-3px);border-color:var(--teal)}
+.mode .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.mode .ic svg{width:26px;height:26px}
+.mode b{font-family:"Baloo 2";font-size:22px}.mode span{color:var(--mute);font-size:15px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}.stat b{display:block;font-family:"Baloo 2";font-size:32px}
+.panel .stat{background:var(--bg);border:0}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:12px;background:var(--gold);color:#3b2a00;font:800 20px "Baloo 2";display:grid;place-items:center}
+/* questions */
+.qnum{font-weight:800;color:var(--teal);font-size:14px}
 .q{font-size:clamp(19px,2.4vw,24px);font-weight:800;margin:6px 0 16px;line-height:1.3}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--line);padding:12px 14px;font-weight:700}
 .opt:hover:not(:disabled){border-color:var(--teal)}
 .opt .k{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel);border:2px solid var(--line);font-family:"Baloo 2"}
-.opt:disabled{cursor:default}
+.opt:disabled{opacity:1}
 .opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
 .opt.bad{background:var(--badbg);border-color:var(--bad)}.opt.bad .k{background:var(--bad);color:#fff;border-color:var(--bad)}
 .opt.dim{opacity:.55}
@@ -66,49 +105,75 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .timer i{background:var(--gold)}
 .card{min-height:230px;border-radius:20px;border:2px dashed var(--line);padding:20px;display:grid;align-content:center;gap:10px;background:var(--bg);cursor:pointer}
 .card .ans{font-size:22px;font-weight:800;color:var(--ok)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
-.stat{background:var(--bg);border-radius:16px;padding:12px}.stat b{display:block;font-family:"Baloo 2";font-size:30px}
 .grid{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .dot{width:34px;height:34px;min-height:0;padding:0;border-radius:9px;font-size:13px;background:var(--bg);border:2px solid var(--line)}
 .dot.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.dot.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.dot.cur{border-color:var(--gold)}
-.shop{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px}
-.cat h3{font-size:20px;margin:14px 0 8px}
+.cat h3{font-size:20px;margin:16px 0 8px}.cat h3:first-child{margin-top:0}
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .it{background:var(--bg);border:2px solid var(--line);padding:8px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .it.sel{border-color:var(--gold);box-shadow:0 0 0 3px #f5b82e55}
 .it.lock{opacity:.75}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid #0002;flex:none}
-input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
 .miss{border-top:2px solid var(--line);padding:12px 0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#10292f;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;transition:.3s;z-index:9}
-.toast.on{transform:translate(-50%,0);opacity:1}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:8;width:100%;height:100%}
 .combo{font-family:"Baloo 2";font-size:22px;color:var(--gold2)}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* gate */
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 20%,#1b7a78,#0b3a40 60%,#072a2f);overflow:auto}
+.gate[hidden]{display:none}
+.gbox{width:min(440px,100%);background:var(--panel);border-radius:28px;padding:26px;text-align:center;box-shadow:0 20px 60px #0006;animation:fade .4s}
+.gav{width:170px;height:180px;margin:-90px auto 6px;border-radius:24px;overflow:hidden;border:5px solid var(--panel);box-shadow:0 10px 24px #0004}
+.gav svg{width:100%;height:100%;display:block}
+.gbox h1{font-size:34px}
+.gbox p{color:var(--mute);margin:8px 0 18px}
+.gbox label{display:block;text-align:left;font-weight:800;margin-bottom:6px}
+.gbox .btn{width:100%;margin-top:12px;font-size:18px}
+.gerr{color:var(--bad);font-weight:800;font-size:14px;min-height:20px;text-align:left;margin-top:6px}
+.gate .deco{position:absolute;inset:0;pointer-events:none;opacity:.25}
+footer{background:var(--teal2);color:#d7efec;font-size:14px}
+footer .in{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+footer button{background:transparent;border:2px solid #ffffff40;color:#fff;min-height:40px;padding:6px 12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#10292f;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;transition:.3s;z-index:30}
+.toast.on{transform:translate(-50%,0);opacity:1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:25;width:100%;height:100%}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pop{animation:pop .35s}.shake{animation:shake .3s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:700px){.hero,.shop{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px;width:100%;margin:0 auto}}
+@media(max-width:900px){.tabs{order:3;flex-basis:100%;justify-content:flex-start}.tab span{display:inline}}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:120px minmax(0,1fr);align-items:center}.stage{border-radius:18px}.bubble{font-size:11px;left:4px;right:4px;top:4px;padding:4px}.welcome{grid-template-columns:minmax(0,1fr)}.ring{width:110px;height:110px}.ring b{font-size:26px}}
 </style>
 </head>
 <body>
-<div class="hud" id="hud"></div>
-<canvas id="fx"></canvas>
-<div class="wrap">
- <section class="hero">
-  <div class="stage" id="stage"><div class="bubble" id="bubble"></div></div>
-  <div class="title">
-   <h1>Business Final Quest</h1>
-   <p>All 98 questions from the "Practice for Final" quiz. Learn them, race through them, then take the real run. Right answers earn XP and coins you can spend on your character.</p>
-   <div class="doors" id="doors"></div>
-  </div>
- </section>
- <section class="panel" id="panel"></section>
+<header class="top"><div class="topin">
+ <button class="brand" data-go="home" aria-label="Home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="20" rx="5" fill="#f5b82e"/><rect x="12" y="5" width="10" height="7" rx="2" fill="none" stroke="#f5b82e" stroke-width="3"/><rect x="3" y="17" width="28" height="3" fill="#c98a07"/><circle cx="17" cy="19" r="3.5" fill="#fff"/></svg><b>Business Final Quest</b></button>
+ <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+ <div class="chips" id="chips"></div>
+</div></header>
+<main>
+ <div class="layout">
+  <aside class="side"><div class="stage" id="stage"><div class="bubble" id="bubble"></div></div><div class="me" id="me"></div></aside>
+  <section id="view" class="view" aria-live="polite"></section>
+ </div>
+</main>
+<footer><div class="in"><span><b>Business Final Quest</b> · 98 questions from POB26 "Practice for Final"</span><span class="sp"></span><span>Progress saves on this device</span><button id="wipe">Reset all progress</button></div></footer>
+<div class="gate" id="gate" hidden>
+ <svg class="deco" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="#f5b82e"><circle cx="40" cy="60" r="14"/><circle cx="350" cy="90" r="10"/><circle cx="320" cy="340" r="16"/><circle cx="70" cy="320" r="9"/><circle cx="200" cy="30" r="7"/></g>
+  <g fill="#ffffff"><rect x="20" y="200" width="30" height="200"/><rect x="58" y="240" width="24" height="160"/><rect x="330" y="190" width="34" height="210"/><rect x="372" y="250" width="22" height="150"/></g></svg>
+ <form class="gbox" id="gform" autocomplete="off">
+  <div class="gav" id="gav"></div>
+  <h1>Welcome to Business Final Quest</h1>
+  <p>Study the 98 practice questions, earn coins, level up, and walk into the final ready.</p>
+  <label for="gname">What's your name?</label>
+  <input type="text" id="gname" maxlength="18" placeholder="Type your name">
+  <div class="gerr" id="gerr"></div>
+  <button class="btn gold" type="submit">Let's go</button>
+ </form>
 </div>
+<canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <script>
 {
-// [question, choices, correct index, why, unsure?]
 const Q=[
 ["An advantage to a business of filing Chapter 11 bankruptcy is that the process allows the business to",["reorganize.","liquidate.","eliminate taxes.","sell assets."],0,"Chapter 11 = reorganize and keep running. Chapter 7 is the one that liquidates."],
 ["The American Red Cross is an example of a(n) __________ corporation.",["hybrid","nonprofit","“S”","“C”"],1,"It exists to serve people, not to earn profit for owners."],
@@ -218,7 +283,8 @@ const ITEMS={
  acc:[["None",0],["Glasses",0],["Cap",40],["Headphones",50],["Bow tie",40],["Shades",70],["Crown",150]],
  bg:[["Office",0],["City night",40],["Sunset",60],["Gold vault",120]]
 };
-let S={name:"",skin:1,hair:0,hairC:0,shirt:0,acc:0,bg:0,xp:0,coins:20,owned:{},hard:[],best:0,test:{i:0,ans:{}},qbest:0};
+const DEF={name:"",skin:1,hair:0,hairC:0,shirt:0,acc:0,bg:0,xp:0,coins:20,owned:{},hard:[],best:0,test:{i:0,ans:{}},qbest:0};
+let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem("bfq1"));if(s)S={...S,...s,test:{i:0,ans:{},...(s.test||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem("bfq1",JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -230,7 +296,10 @@ function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioCon
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800)}
 function say(t){const b=$("bubble");b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),2200)}
 function reward(xp,c){const before=lvl();S.xp+=xp;S.coins+=c;if(lvl()>before){toast("Level up! You're now level "+lvl());burst(120)}save();hud()}
-function hud(){$("hud").innerHTML=`<b>${esc(S.name||"New hire")}</b><span class="chip">Level ${lvl()}</span><div class="xp" title="XP to next level"><i style="width:${S.xp%100}%"></i></div><span class="chip"><span class="coin"></span>${S.coins}</span><span class="chip">Best streak ${S.best}</span>`}
+function hud(){
+ $("chips").innerHTML=`<span class="chip">Lv ${lvl()}</span><span class="chip"><span class="coin"></span>${S.coins}</span>`;
+ const t=Object.keys(S.test.ans).length;
+ $("me").innerHTML=`<h3>${esc(S.name||"New hire")}</h3><div class="lv"><span>Level ${lvl()}</span><span>${S.xp%100}/100 XP</span></div><div class="xp"><i style="width:${S.xp%100}%"></i></div><div class="row small"><span class="chip"><span class="coin"></span>${S.coins} coins</span><span class="chip">Best streak ${S.best}</span><span class="chip">Test ${t}/98</span></div>`}
 // ---- avatar ----
 function avatar(){
  const sk=SKIN[S.skin],hc=HAIRC[S.hairC],sh=SHIRT[S.shirt],h=ITEMS.hair[S.hair][0],a=ITEMS.acc[S.acc][0],bg=ITEMS.bg[S.bg][0];
@@ -256,19 +325,37 @@ function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l--
 // ---- shared question renderer ----
 function qHTML(qi,label,picked){const [q,ch,ans,why,unsure]=Q[qi];const done=picked!==undefined;
  return `<div class="qnum">${label}</div><div class="q">${esc(q)}</div><div class="opts">${ch.map((c,i)=>{let cl="";if(done){if(i===ans)cl="ok";else if(i===picked)cl="bad";else cl="dim"}return `<button class="opt ${cl}" data-o="${i}" ${done?"disabled":""}><span class="k">${L[i]}</span><span>${esc(c)}</span></button>`}).join("")}</div>${done?`<div class="fb ${picked===ans?"ok":"bad"}"><h3>${picked===ans?"Correct!":"Not quite"}</h3>${picked===ans?"":`Answer: <b>${L[ans]}. ${esc(ch[ans])}</b><br>`}${esc(why)}${unsure?`<br><span class="warn">Best answer from the course material. Double-check this one with your notes.</span>`:""}</div>`:""}`}
-// ---- modes ----
-const DOORS=[["study","Study mode","Flip cards, no pressure"],["quick","Quick quiz","10 random, timed, combos"],["test","Real test","All 98, answers lock"],["char","Character","Customize + shop"]];
-function doors(){$("doors").innerHTML=DOORS.map(d=>`<button class="door ${mode===d[0]?"on":""}" data-m="${d[0]}"><b>${d[1]}</b><span>${d[2]}</span></button>`).join("")}
-$("doors").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)go(b.dataset.m)});
-function go(m){mode=m;clearInterval(QZ.t);doors();({home,study,quick,test,char:charPage})[m]();if(m!=="home")$("panel").scrollIntoView({behavior:"smooth",block:"start"})}
-function home(){const t=Object.keys(S.test.ans).length,c=Object.entries(S.test.ans).filter(([k,v])=>Q[k][2]===v).length;
- $("panel").innerHTML=`<h2>${S.name?`Welcome back, ${esc(S.name)}`:"Pick a mode to start"}</h2><div class="stats"><div class="stat"><b>${t}/98</b><span class="muted small">Real test answered</span></div><div class="stat"><b>${t?Math.round(c/t*100):0}%</b><span class="muted small">Real test score</span></div><div class="stat"><b>${S.hard.length}</b><span class="muted small">Cards in your "still learning" pile</span></div><div class="stat"><b>${S.qbest}</b><span class="muted small">Quick quiz high score</span></div></div><p class="muted">Tip: go through Study mode once, then Quick quiz until you can get combos, then do the Real test. Questions marked "double-check" are ones where the textbook wording matters, so confirm them with your notes.</p>`}
+// ---- pages (all on one URL) ----
+const IC={
+ home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+ study:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="14" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>`,
+ quick:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,
+ test:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/></svg>`,
+ char:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`};
+const PAGES={home:["Home"],study:["Study","Study mode","Flip through every question at your own pace. Mark the ones you're still learning and they go into your own pile."],
+ quick:["Quick quiz","Quick quiz","10 random questions, 20 seconds each. Fast answers and streaks score big."],
+ test:["Real test","Real test","All 98 questions in order. Your answer locks the moment you pick it, and you find out right away if it's right."],
+ char:["Character","Character","Make your character yours. Spend the coins you earn to unlock new styles."]};
+function tabs(){$("tabs").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="tab ${mode===k?"on":""}" data-go="${k}" ${mode===k?'aria-current="page"':""}>${IC[k]}<span>${v[0]}</span></button>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(b.dataset.go)}});
+function go(m){mode=m;clearInterval(QZ.t);tabs();const v=$("view"),P=PAGES[m];
+ v.classList.remove("view");void v.offsetWidth;v.classList.add("view");
+ v.innerHTML=m==="home"?"":`<div class="phead"><h1>${P[1]}</h1><p>${P[2]}</p></div><div class="panel" id="panel"></div>`;
+ ({home,study,quick,test,char:charPage})[m]();window.scrollTo({top:0,behavior:"smooth"});
+ const t=$("tabs").querySelector(".on");if(t)t.scrollIntoView({block:"nearest",inline:"center"})}
+function home(){const t=Object.keys(S.test.ans).length,c=Object.entries(S.test.ans).filter(([k,v])=>Q[k][2]===v).length,pct=t?Math.round(c/t*100):0,done=Math.round(t/98*100);
+ const r=52,C=2*Math.PI*r;
+ $("view").innerHTML=`<div class="welcome"><div><h1>Ready for the final, ${esc(S.name||"friend")}?</h1><p>${t?`You've answered ${t} of 98 on the real test with ${pct}% right. ${t<98?"Pick up where you left off.":"Retake it or drill the ones you missed."}`:"Start in Study mode to learn the answers, warm up with a Quick quiz, then take the Real test."}</p><div class="row"><button class="btn gold" data-go="${t?"test":"study"}">${t?(t<98?"Continue real test":"View test results"):"Start studying"}</button><button class="btn" style="background:#ffffff22" data-go="quick">Play a quick quiz</button></div></div>
+ <div class="ring" aria-label="${done}% of the real test done"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#ffffff26" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#f5b82e" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-done/100)}"/></svg><div><span><b>${done}%</b><span class="small">test done</span></span></div></div></div>
+ <h2 class="sec">Pick a mode</h2><div class="modes">${[["study","#3b6fd8","Study mode","Flip cards with the answer and why. No pressure."],["quick","#e2543f","Quick quiz","10 questions, a timer, and combo points."],["test","#1f9d6b","Real test","All 98. Answers lock and grade instantly."],["char","#c98a07","Character","Change your look and unlock new styles."]].map(([k,col,n,d])=>`<button class="mode" data-go="${k}"><span class="ic" style="background:${col}">${IC[k]}</span><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+ <h2 class="sec">Your stats</h2><div class="stats"><div class="stat"><b>${lvl()}</b><span class="muted small">Level</span></div><div class="stat"><b>${pct}%</b><span class="muted small">Real test score so far</span></div><div class="stat"><b>${S.hard.length}</b><span class="muted small">Cards you're still learning</span></div><div class="stat"><b>${S.qbest}</b><span class="muted small">Quick quiz high score</span></div></div>
+ <h2 class="sec">Game plan</h2><div class="panel"><ol class="steps"><li><div><b>Learn it.</b> <span class="muted">Go through Study mode once. Hit "Still learning" on anything you didn't know.</span></div></li><li><div><b>Drill it.</b> <span class="muted">Play Quick quizzes until you're getting combos. Missed questions show up more often.</span></div></li><li><div><b>Prove it.</b> <span class="muted">Take the Real test. Aim for 90% or higher, then study what you missed.</span></div></li></ol><p class="muted small" style="margin:14px 0 0">Questions tagged "double-check" are ones where your textbook's exact wording matters. Confirm those with your notes.</p></div>`}
 // study
 const ST={list:[],i:0,flip:false,pile:"all"};
 function study(){ST.list=(ST.pile==="hard"?S.hard.slice():Q.map((_,i)=>i));ST.i=Math.min(ST.i,Math.max(0,ST.list.length-1));ST.flip=false;drawStudy()}
-function drawStudy(){const p=$("panel");if(!ST.list.length){p.innerHTML=`<h2>Study mode</h2><p class="muted">Your "still learning" pile is empty. Nice work!</p><button class="btn" id="sAll">Study all 98</button>`;$("sAll").onclick=()=>{ST.pile="all";study()};return}
+function drawStudy(){const p=$("panel");if(!ST.list.length){p.innerHTML=`<h2>Your pile is empty</h2><p class="muted">Nothing in your "still learning" pile. Nice work!</p><button class="btn" id="sAll">Study all 98</button>`;$("sAll").onclick=()=>{ST.pile="all";study()};return}
  const qi=ST.list[ST.i],[q,ch,ans,why,unsure]=Q[qi];
- p.innerHTML=`<div class="row"><h2>Study mode</h2><span class="sp"></span><button class="btn ghost" id="sPile">${ST.pile==="all"?`Study my pile (${S.hard.length})`:"Study all 98"}</button><button class="btn ghost" id="sShuf">Shuffle</button></div><div class="bar"><i style="width:${(ST.i+1)/ST.list.length*100}%"></i></div><p class="qnum">Card ${ST.i+1} of ${ST.list.length} · Question ${qi+1}</p>
+ p.innerHTML=`<div class="row"><b>${ST.pile==="all"?"All questions":"My still-learning pile"}</b><span class="sp"></span><button class="btn ghost" id="sPile">${ST.pile==="all"?`Study my pile (${S.hard.length})`:"Study all 98"}</button><button class="btn ghost" id="sShuf">Shuffle</button></div><div class="bar"><i style="width:${(ST.i+1)/ST.list.length*100}%"></i></div><p class="qnum">Card ${ST.i+1} of ${ST.list.length} · Question ${qi+1}</p>
  <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card"><div class="q" style="margin:0">${esc(q)}</div>${ST.flip?`<div class="ans">${L[ans]}. ${esc(ch[ans])}</div><div>${esc(why)}</div>${unsure?`<span class="warn">Double-check with your notes</span>`:""}`:`<div class="muted small">${ch.map((c,i)=>L[i]+". "+esc(c)).join("<br>")}<br><br><b>Tap the card to flip</b></div>`}</div>
  <div class="row" style="margin-top:14px"><button class="btn ghost" id="sPrev">Previous</button><span class="sp"></span>${ST.flip?`<button class="btn" style="background:var(--bad)" id="sHard">Still learning</button><button class="btn" style="background:var(--ok)" id="sGot">Got it +2 XP</button>`:`<button class="btn gold" id="sFlip">Flip</button>`}<button class="btn ghost" id="sNext">Next</button></div>`;
  const flip=()=>{ST.flip=!ST.flip;drawStudy()};$("card").onclick=flip;$("card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
@@ -277,18 +364,18 @@ function drawStudy(){const p=$("panel");if(!ST.list.length){p.innerHTML=`<h2>Stu
  $("sNext").onclick=()=>{ST.i=(ST.i+1)%ST.list.length;ST.flip=false;drawStudy()};
  $("sShuf").onclick=()=>{ST.list.sort(()=>Math.random()-.5);ST.i=0;ST.flip=false;drawStudy()};
  $("sPile").onclick=()=>{ST.pile=ST.pile==="all"?"hard":"all";ST.i=0;study()};
- if($("sHard"))$("sHard").onclick=()=>{if(!S.hard.includes(qi))S.hard.push(qi);save();toast("Added to your pile");$("sNext").click()};
- if($("sGot"))$("sGot").onclick=()=>{const was=S.hard.indexOf(qi);if(was>-1){S.hard.splice(was,1);if(ST.pile==="hard"){save();reward(2,0);ST.flip=false;return study()}}reward(2,0);react(true);$("sNext").click()};
+ if($("sHard"))$("sHard").onclick=()=>{if(!S.hard.includes(qi))S.hard.push(qi);save();hud();toast("Added to your pile");$("sNext").click()};
+ if($("sGot"))$("sGot").onclick=()=>{const was=S.hard.indexOf(qi);reward(2,0);react(true);if(was>-1){S.hard.splice(was,1);save();if(ST.pile==="hard"){ST.flip=false;return study()}}$("sNext").click()};
 }
 // quick quiz
 const QZ={set:[],i:0,score:0,combo:0,right:0,picked:undefined,left:20,t:0};
-function quick(){const p=$("panel");p.innerHTML=`<h2>Quick quiz</h2><p class="muted">10 random questions, 20 seconds each. Answer fast for bonus points; keep a streak going to build your combo multiplier (up to x4). Questions from your "still learning" pile show up more often.</p><button class="btn gold" id="qGo">Start</button>`;$("qGo").onclick=startQuick}
+function quick(){$("panel").innerHTML=`<div class="stats" style="margin-top:0"><div class="stat"><b>10</b><span class="muted small">Random questions</span></div><div class="stat"><b>20s</b><span class="muted small">Per question</span></div><div class="stat"><b>x4</b><span class="muted small">Max combo</span></div><div class="stat"><b>${S.qbest}</b><span class="muted small">Your high score</span></div></div><p class="muted">Answer faster for bonus points. Keep a streak going to build your combo multiplier. Questions from your "still learning" pile show up more often. Tip: press A, B, C or D to answer.</p><button class="btn gold" id="qGo">Start quiz</button>`;$("qGo").onclick=startQuick}
 function startQuick(){const pool=Q.map((_,i)=>i).sort(()=>Math.random()-.5);const hard=S.hard.slice().sort(()=>Math.random()-.5).slice(0,4);QZ.set=[...new Set([...hard,...pool])].slice(0,10).sort(()=>Math.random()-.5);Object.assign(QZ,{i:0,score:0,combo:0,right:0});nextQuick()}
 function nextQuick(){QZ.picked=undefined;QZ.left=20;drawQuick();clearInterval(QZ.t);QZ.t=setInterval(()=>{QZ.left--;const b=$("tbar");if(b)b.style.width=QZ.left/20*100+"%";if(QZ.left<=0){clearInterval(QZ.t);answerQuick(-1)}},1000)}
-function drawQuick(){const qi=QZ.set[QZ.i];$("panel").innerHTML=`<div class="row"><h2>Quick quiz</h2><span class="sp"></span><span class="combo">${QZ.combo>1?"Combo x"+Math.min(4,QZ.combo):""}</span><b>${QZ.score} pts</b></div><div class="bar timer"><i id="tbar" style="width:${QZ.left/20*100}%"></i></div>${qHTML(qi,`Question ${QZ.i+1} of 10`,QZ.picked)}${QZ.picked!==undefined?`<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn gold" id="qNext">${QZ.i<9?"Next":"See results"}</button></div>`:""}`;
+function drawQuick(){const qi=QZ.set[QZ.i];$("panel").innerHTML=`<div class="row"><b>Question ${QZ.i+1} of 10</b><span class="sp"></span><span class="combo">${QZ.combo>1?"Combo x"+Math.min(4,QZ.combo):""}</span><b>${QZ.score} pts</b></div><div class="bar timer"><i id="tbar" style="width:${QZ.left/20*100}%"></i></div>${qHTML(qi,"Answer before the gold bar runs out",QZ.picked)}${QZ.picked!==undefined?`<div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn gold" id="qNext">${QZ.i<9?"Next":"See results"}</button></div>`:""}`;
  document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>answerQuick(+b.dataset.o));if($("qNext")){$("qNext").onclick=()=>{QZ.i++;QZ.i<10?nextQuick():endQuick()};$("qNext").focus()}}
 function answerQuick(o){if(QZ.picked!==undefined)return;clearInterval(QZ.t);const qi=QZ.set[QZ.i],ok=o===Q[qi][2];QZ.picked=o;
- if(ok){QZ.combo++;QZ.right++;const pts=(100+QZ.left*5)*Math.min(4,QZ.combo);QZ.score+=pts;reward(10,2);if(QZ.combo>S.best){S.best=QZ.combo;save();hud()}if(QZ.combo%3===0)burst(40)}else{QZ.combo=0;if(!S.hard.includes(qi)){S.hard.push(qi);save()}}
+ if(ok){QZ.combo++;QZ.right++;const pts=(100+QZ.left*5)*Math.min(4,QZ.combo);QZ.score+=pts;if(QZ.combo>S.best)S.best=QZ.combo;reward(10,2);if(QZ.combo%3===0)burst(40)}else{QZ.combo=0;if(!S.hard.includes(qi)){S.hard.push(qi);save();hud()}}
  react(ok);drawQuick();if(o===-1)toast("Time's up!")}
 function endQuick(){const nb=QZ.score>S.qbest;if(nb){S.qbest=QZ.score;save()}reward(QZ.right===10?50:0,QZ.right===10?20:0);if(QZ.right>=8)burst(120);
  $("panel").innerHTML=`<h2>${QZ.right===10?"Perfect run!":QZ.right>=8?"Great job!":QZ.right>=5?"Solid work!":"Keep practicing!"}</h2><div class="stats"><div class="stat"><b>${QZ.right}/10</b><span class="muted small">Correct</span></div><div class="stat"><b>${QZ.score}</b><span class="muted small">Points${nb?" (new high score!)":""}</span></div><div class="stat"><b>+${QZ.right*2+(QZ.right===10?20:0)}</b><span class="muted small">Coins earned</span></div></div>${QZ.right===10?`<p>Perfect bonus: +50 XP and +20 coins.</p>`:`<p class="muted">Missed questions were added to your "still learning" pile.</p>`}<div class="row"><button class="btn gold" id="qAgain">Play again</button><button class="btn ghost" id="qStudy">Study my pile</button></div>`;
@@ -297,32 +384,37 @@ function endQuick(){const nb=QZ.score>S.qbest;if(nb){S.qbest=QZ.score;save()}rew
 function test(){const T=S.test,p=$("panel"),n=Object.keys(T.ans).length,c=Object.entries(T.ans).filter(([k,v])=>Q[k][2]===v).length;
  if(n===98&&T.i>=98)return testEnd();
  const qi=Math.min(T.i,97),picked=T.ans[qi];
- p.innerHTML=`<div class="row"><h2>Real test</h2><span class="sp"></span><b>${c} correct of ${n} answered</b></div><div class="bar"><i style="width:${n/98*100}%"></i></div>${qHTML(qi,`Question ${qi+1} of 98 · Your answer locks once you pick`,picked)}
+ p.innerHTML=`<div class="row"><b>${n} of 98 answered</b><span class="sp"></span><b style="color:var(--ok)">${c} correct</b><b style="color:var(--bad)">${n-c} missed</b></div><div class="bar"><i style="width:${n/98*100}%"></i></div>${qHTML(qi,`Question ${qi+1} of 98 · Your answer locks once you pick`,picked)}
  <div class="row" style="margin-top:14px"><button class="btn ghost" id="tPrev" ${qi===0?"disabled":""}>Previous</button><span class="sp"></span>${n===98?`<button class="btn gold" id="tEnd">See results</button>`:""}<button class="btn ${picked!==undefined?"gold":"ghost"}" id="tNext" ${qi===97?"disabled":""}>Next</button></div>
  <details style="margin-top:16px"><summary class="muted" style="cursor:pointer;font-weight:800">Jump to a question</summary><div class="grid">${Q.map((_,i)=>{const a=T.ans[i];return `<button class="dot ${a===undefined?"":a===Q[i][2]?"ok":"bad"} ${i===qi?"cur":""}" data-j="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join("")}</div><button class="btn ghost small" id="tReset">Restart the test</button></details>`;
- document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>{if(T.ans[qi]!==undefined)return;const o=+b.dataset.o,ok=o===Q[qi][2];T.ans[qi]=o;if(ok)reward(10,2);else{if(!S.hard.includes(qi))S.hard.push(qi);save()}react(ok);test();$("tNext").focus()});
+ document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>{if(T.ans[qi]!==undefined)return;const o=+b.dataset.o,ok=o===Q[qi][2];T.ans[qi]=o;if(ok)reward(10,2);else{if(!S.hard.includes(qi))S.hard.push(qi);save();hud()}react(ok);test();$("tNext").focus()});
  $("tPrev").onclick=()=>{T.i=qi-1;save();test()};$("tNext").onclick=()=>{T.i=qi+1;save();test()};
  if($("tEnd"))$("tEnd").onclick=()=>{T.i=98;save();test()};
  document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{T.i=+b.dataset.j;save();test()});
- $("tReset").onclick=()=>resetAsk()}
-function resetAsk(){const p=$("panel");p.insertAdjacentHTML("afterbegin",`<div class="fb bad" id="rz"><b>Restart the real test?</b> Your answers are cleared; your XP and coins stay.<div class="row" style="margin-top:8px"><button class="btn" style="background:var(--bad)" id="rzY">Restart</button><button class="btn ghost" id="rzN">Cancel</button></div></div>`);$("rzY").onclick=()=>{S.test={i:0,ans:{}};save();test()};$("rzN").onclick=()=>$("rz").remove();p.scrollIntoView({behavior:"smooth"})}
+ $("tReset").onclick=()=>ask($("panel"),"Restart the real test?","Your answers are cleared; your XP and coins stay.","Restart",()=>{S.test={i:0,ans:{}};save();hud();test()})}
+function ask(where,title,msg,yes,fn){const old=$("rz");if(old)old.remove();where.insertAdjacentHTML("afterbegin",`<div class="fb bad" id="rz" style="margin:0 0 14px"><b>${title}</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn" style="background:var(--bad)" id="rzY">${yes}</button><button class="btn ghost" id="rzN">Cancel</button></div></div>`);$("rzY").onclick=fn;$("rzN").onclick=()=>$("rz").remove();$("rz").scrollIntoView({behavior:"smooth",block:"center"})}
 function testEnd(){const T=S.test,c=Object.entries(T.ans).filter(([k,v])=>Q[k][2]===v).length,pct=Math.round(c/98*100),miss=Q.map((_,i)=>i).filter(i=>T.ans[i]!==Q[i][2]);
  if(!T.paid){T.paid=1;reward(pct>=90?150:pct>=80?100:50,pct>=90?60:30);burst(150)}
  $("panel").innerHTML=`<h2>${pct>=90?"Boss level! You're ready.":pct>=80?"Promotion earned!":pct>=70?"Getting there!":"Training continues!"}</h2><div class="stats"><div class="stat"><b>${c}/98</b><span class="muted small">Correct</span></div><div class="stat"><b>${pct}%</b><span class="muted small">Score</span></div><div class="stat"><b>${miss.length}</b><span class="muted small">To review</span></div></div><div class="row"><button class="btn gold" id="eStudy">Study what I missed</button><button class="btn ghost" id="eRe">Retake the test</button></div><h3 style="margin:22px 0 4px">Review: questions you missed</h3>${miss.length?miss.map(i=>`<div class="miss"><div class="qnum">Question ${i+1}</div><b>${esc(Q[i][0])}</b><div style="color:var(--bad)">You picked: ${esc(Q[i][1][T.ans[i]]??"—")}</div><div style="color:var(--ok);font-weight:800">Answer: ${esc(Q[i][1][Q[i][2]])}</div><div class="muted small">${esc(Q[i][3])}</div></div>`).join(""):`<p>None. Perfect score!</p>`}`;
- $("eStudy").onclick=()=>{miss.forEach(i=>{if(!S.hard.includes(i))S.hard.push(i)});save();ST.pile="hard";ST.i=0;go("study")};
- $("eRe").onclick=()=>{S.test={i:0,ans:{}};save();test()}}
+ $("eStudy").onclick=()=>{miss.forEach(i=>{if(!S.hard.includes(i))S.hard.push(i)});save();hud();ST.pile="hard";ST.i=0;go("study")};
+ $("eRe").onclick=()=>{S.test={i:0,ans:{}};save();hud();test()}}
 // character
 function charPage(){const p=$("panel");
  const sw=(arr,key)=>`<div class="items">${arr.map((c,i)=>`<button class="it ${S[key]===i?"sel":""}" data-k="${key}" data-i="${i}" aria-label="Color ${i+1}"><span class="sw" style="background:${c}"></span></button>`).join("")}</div>`;
  const it=(cat,key)=>`<div class="items">${ITEMS[cat].map(([n,cost],i)=>{const own=!cost||S.owned[cat+i];return `<button class="it ${S[key]===i?"sel":""} ${own?"":"lock"}" data-k="${key}" data-i="${i}" data-cat="${cat}" data-cost="${own?0:cost}">${esc(n)}${own?"":` <span class="coin"></span>${cost}`}</button>`}).join("")}</div>`;
- p.innerHTML=`<div class="shop"><div><h2>Your character</h2><p class="muted small">Earn coins by getting answers right, then unlock styles here. You have <b>${S.coins}</b> coins.</p><label class="small" for="nm"><b>Name</b></label><br><input type="text" id="nm" maxlength="18" value="${esc(S.name)}" placeholder="Type a name"></div>
- <div class="cat"><h3>Skin tone</h3>${sw(SKIN,"skin")}<h3>Hair style</h3>${it("hair","hair")}<h3>Hair color</h3>${sw(HAIRC,"hairC")}<h3>Outfit color</h3>${sw(SHIRT,"shirt")}<h3>Accessory</h3>${it("acc","acc")}<h3>Background</h3>${it("bg","bg")}</div></div>`;
- $("nm").oninput=e=>{S.name=e.target.value;save();hud()};
+ p.innerHTML=`<div class="cat"><h3>Name</h3><input type="text" id="nm" maxlength="18" value="${esc(S.name)}" placeholder="Type a name" style="max-width:320px"><h3>Skin tone</h3>${sw(SKIN,"skin")}<h3>Hair style</h3>${it("hair","hair")}<h3>Hair color</h3>${sw(HAIRC,"hairC")}<h3>Outfit color</h3>${sw(SHIRT,"shirt")}<h3>Accessory</h3>${it("acc","acc")}<h3>Background</h3>${it("bg","bg")}</div><p class="muted small" style="margin:18px 0 0">You have <b>${S.coins}</b> coins. Each right answer earns 2.</p>`;
+ $("nm").oninput=e=>{const v=e.target.value.trim();if(v){S.name=v;save();hud()}};
  p.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=+b.dataset.i,cost=+(b.dataset.cost||0);
   if(cost){if(S.coins<cost){toast(`You need ${cost-S.coins} more coins`);beep(false);return}S.coins-=cost;S.owned[b.dataset.cat+i]=1;toast("Unlocked!");burst(50)}
   S[k]=i;save();hud();mood="happy";drawAvatar();setTimeout(()=>{mood="neutral";drawAvatar()},900);charPage()})}
-hud();drawAvatar();doors();home();
+// name gate
+function gate(){$("gate").hidden=false;$("gav").innerHTML=avatar();setTimeout(()=>$("gname").focus(),50)}
+$("gform").addEventListener("submit",e=>{e.preventDefault();const v=$("gname").value.trim();if(!v){$("gerr").textContent="Type your name to get started.";$("gname").focus();return}
+ S.name=v;save();$("gate").hidden=true;hud();go("home");mood="happy";drawAvatar();say("Hi "+v+"! Let's ace this.");burst(90);setTimeout(()=>{mood="neutral";drawAvatar()},1500)});
+$("gname").addEventListener("input",()=>$("gerr").textContent="");
+$("wipe").onclick=()=>{go("home");ask($("view"),"Reset everything?","This clears your name, coins, XP, unlocks and test answers on this device.","Reset all",()=>{S=JSON.parse(JSON.stringify(DEF));save();try{localStorage.removeItem("bfq1")}catch(e){}hud();drawAvatar();go("home");gate()})};
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k="abcd".indexOf(e.key.toLowerCase());if(k>-1&&(mode==="quick"||mode==="test")){const b=document.querySelector(`#panel .opt[data-o="${k}"]:not(:disabled)`);if(b)b.click()}});
+hud();drawAvatar();go("home");if(!S.name)gate();
 }
 </script>
 </body>
