@@ -660,7 +660,7 @@ const KN={idea:"Idea",class:"Class request",question:"Question"};
 const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg\w*|fag\w*|retard\w*|slut|whore|pussy|bastard)\b/gi;
 let posts=[],bErr="",bKind="idea",bPoll=0;
 const bOn=()=>!!(BOARD.url&&BOARD.key);
-const bH=()=>({apikey:BOARD.key,Authorization:"Bearer "+BOARD.key});
+const bH=()=>BOARD.key.startsWith("eyJ")?{apikey:BOARD.key,Authorization:"Bearer "+BOARD.key}:{apikey:BOARD.key};
 async function bLoad(){if(!bOn())return;try{const r=await fetch(BOARD.url+"/rest/v1/comments?select=id,created_at,name,kind,class_name,message&order=created_at.desc&limit=100",{headers:bH()});if(!r.ok)throw new Error(r.status);posts=await r.json();bErr=""}catch(e){bErr="load"}bRender()}
 function bRender(){
  const mine=(()=>{try{return JSON.parse(localStorage.getItem("bfqMine")||"[]")}catch(e){return []}})();
