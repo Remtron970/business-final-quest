@@ -208,7 +208,7 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12p
 footer{background:var(--teal2);color:#d7efec;font-size:14px}
 footer .in{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
 footer button{background:transparent;border:2px solid #ffffff40;color:#fff;min-height:40px;padding:6px 12px;font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#10292f;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;transition:.3s cubic-bezier(.3,1.5,.5,1);z-index:30}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:#10292f;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;transition:.3s cubic-bezier(.3,1.5,.5,1);z-index:30;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .float{position:fixed;z-index:26;font:800 20px "Baloo 2",sans-serif;color:var(--ok);pointer-events:none;animation:floatUp 1s forwards;text-shadow:0 2px 0 #fff;white-space:nowrap}
 @keyframes floatUp{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
@@ -216,6 +216,34 @@ footer button{background:transparent;border:2px solid #ffffff40;color:#fff;min-h
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes shake{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
 .pop{animation:pop .35s}.shake{animation:shake .3s}
+.bcard h3{font-size:20px;display:flex;align-items:center;gap:8px}
+.bcard .bp{border-top:1px solid var(--line);padding:8px 0 0;margin-top:8px;font-size:14px}
+.bcard .bp b{font-size:13px}
+.bcard .btn{width:100%;margin-top:10px}
+.fab{position:fixed;right:18px;bottom:18px;z-index:15;background:var(--gold);color:#3b2a00;border-radius:999px;padding:12px 18px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px #0004;transition:transform .2s}
+.fab:hover{transform:translateY(-3px) scale(1.03)}
+.fab svg{width:22px;height:22px}
+.fab .nb{background:var(--bad);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;min-width:22px;text-align:center}
+.shade{position:fixed;inset:0;background:#0006;z-index:16;opacity:0;transition:opacity .25s}
+.shade.on{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:17;background:var(--panel);box-shadow:-10px 0 40px #0004;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.drawer.on{transform:none}
+.dh{background:var(--teal2);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--gold)}
+.dh h2{font-size:24px;flex:1}
+.dh button{background:#ffffff22;color:#fff;width:44px;padding:0}
+.dform{padding:14px 18px;border-bottom:2px solid var(--line);display:grid;gap:10px}
+.dform .seg button{min-height:38px;padding:6px 12px;font-size:14px}
+.dform textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:84px;resize:vertical;width:100%}
+.dform .cnt{font-size:12px;color:var(--mute);text-align:right}
+.dlist{flex:1;overflow-y:auto;padding:12px 18px 24px;display:grid;gap:10px;align-content:start;background:var(--bg)}
+.msg{background:var(--panel);border-radius:16px 16px 16px 4px;padding:10px 12px;box-shadow:var(--sh);animation:rise .35s both}
+.msg.mine{border-radius:16px 16px 4px 16px;border:2px solid var(--gold)}
+.msg .mh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px}
+.msg .mh b{font-size:14px}
+.msg p{margin:6px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.kind{font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;color:#fff}
+.k-idea{background:var(--teal)}.k-class{background:#7d4fc2}.k-question{background:var(--gold2)}
+.dnote{background:var(--bg);border-radius:14px;padding:12px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 @media(max-width:900px){.tabs{order:3;flex-basis:100%;justify-content:flex-start}}
 @media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:120px minmax(0,1fr);align-items:center}.stage{border-radius:18px}.bubble{font-size:11px;left:4px;right:4px;top:4px;padding:4px}.welcome{grid-template-columns:minmax(0,1fr)}.ring{width:110px;height:110px}.ring b{font-size:26px}.res{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
@@ -230,7 +258,7 @@ footer button{background:transparent;border:2px solid #ffffff40;color:#fff;min-h
 </div></header>
 <main>
  <div class="layout">
-  <aside class="side"><div class="stage" id="stage"><div class="bubble" id="bubble"></div></div><div class="me" id="me"></div></aside>
+  <aside class="side"><div class="stage" id="stage"><div class="bubble" id="bubble"></div></div><div class="me" id="me"></div><div class="me bcard" id="bcard"></div></aside>
   <section id="view" class="view" aria-live="polite"></section>
  </div>
 </main>
@@ -249,6 +277,19 @@ footer button{background:transparent;border:2px solid #ffffff40;color:#fff;min-h
   <button class="btn gold" type="submit">Let's go</button>
  </form>
 </div>
+<button class="fab" id="fab" aria-label="Open suggestion board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Suggestions</span><span class="nb" id="fabn" hidden></span></button>
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Suggestion board" hidden>
+ <div class="dh"><h2>Suggestion board</h2><button id="dclose" aria-label="Close">&#10005;</button></div>
+ <form class="dform" id="dform" autocomplete="off">
+  <div class="seg" id="dkind"><button type="button" data-v="idea" class="on">Idea to improve</button><button type="button" data-v="class">Make one for my class</button><button type="button" data-v="question">Question</button></div>
+  <input type="text" id="dclass" maxlength="60" placeholder="Which class? (like Biology, US History)" hidden>
+  <textarea id="dmsg" maxlength="400" placeholder="Share an idea, ask for a study game for another class, or ask a question"></textarea>
+  <div class="row"><span class="muted small">Posting as <b id="dname"></b></span><span class="sp"></span><span class="cnt" id="dcnt">0/400</span><button class="btn gold" type="submit" id="dpost">Post</button></div>
+  <div class="gerr" id="derr" style="min-height:0"></div>
+ </form>
+ <div class="dlist" id="dlist"></div>
+</aside>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <script>
@@ -612,6 +653,44 @@ $("gform").addEventListener("submit",e=>{e.preventDefault();const v=$("gname").v
 $("gname").addEventListener("input",()=>$("gerr").textContent="");
 $("wipe").onclick=()=>{go("home");ask($("view"),"Reset everything?","This clears your name, coins, XP, unlocks and test answers on this device.","Reset all",()=>{S=JSON.parse(JSON.stringify(DEF));lastCoins=S.coins;try{localStorage.removeItem("bfq1")}catch(e){}hud();drawAvatar();go("home");gate()})};
 addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k="abcd".indexOf(e.key.toLowerCase());if(k>-1&&(mode==="quick"||mode==="test")){const b=document.querySelector(`#panel .opt[data-o="${k}"]:not(:disabled)`);if(b)b.click()}});
+
+// ---- suggestion board (shared, stored in Supabase) ----
+const BOARD={url:"",key:""};
+const KN={idea:"Idea",class:"Class request",question:"Question"};
+const BAD=/\b(fuck|shit|bitch|ass(hole)?|dick|cunt|nigg\w*|fag\w*|retard\w*|slut|whore|pussy|bastard)\b/gi;
+let posts=[],bErr="",bKind="idea",bPoll=0;
+const bOn=()=>!!(BOARD.url&&BOARD.key);
+const bH=()=>({apikey:BOARD.key,Authorization:"Bearer "+BOARD.key});
+async function bLoad(){if(!bOn())return;try{const r=await fetch(BOARD.url+"/rest/v1/comments?select=id,created_at,name,kind,class_name,message&order=created_at.desc&limit=100",{headers:bH()});if(!r.ok)throw new Error(r.status);posts=await r.json();bErr=""}catch(e){bErr="load"}bRender()}
+function bRender(){
+ const mine=(()=>{try{return JSON.parse(localStorage.getItem("bfqMine")||"[]")}catch(e){return []}})();
+ const one=x=>`<div class="msg ${mine.includes(x.id)?"mine":""}"><div class="mh"><b>${esc(x.name)}</b><span class="kind k-${esc(x.kind)}">${esc(KN[x.kind]||"Post")}</span>${x.class_name?`<span class="tag">${esc(x.class_name)}</span>`:""}<span class="sp"></span><span class="muted">${ago(new Date(x.created_at).getTime())}</span></div><p>${esc(x.message)}</p></div>`;
+ const site="https://remtron970.github.io/business-final-quest/";
+ const note=!bOn()?`<div class="dnote"><b>The board isn't switched on yet.</b> Once the site owner connects it, posts will show up here for everyone.</div>`:bErr?`<div class="dnote"><b>Couldn't load posts.</b> Check your connection${location.hostname.endsWith("github.io")?"":`, or open the board on the website: <a href="${site}">${site}</a>`}.</div>`:"";
+ $("dlist").innerHTML=note+(posts.length?posts.map(one).join(""):bOn()&&!bErr?`<div class="dnote">No posts yet. Be the first to share an idea!</div>`:"");
+ $("bcard").innerHTML=`<h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Suggestions</h3>${posts.slice(0,2).map(x=>`<div class="bp"><b>${esc(x.name)}</b> <span class="kind k-${esc(x.kind)}">${esc(KN[x.kind]||"Post")}</span><div class="muted">${esc(x.message.length>70?x.message.slice(0,70)+"…":x.message)}</div></div>`).join("")||`<p class="muted small" style="margin:6px 0 0">Ideas to make this better, or want one for another class? Tell us.</p>`}<button class="btn ghost" id="bopen">Open the board${posts.length?` (${posts.length})`:""}</button>`;
+ $("bopen").onclick=bOpen;
+ const seen=+(localStorage.getItem("bfqSeen")||0),nw=posts.filter(x=>new Date(x.created_at).getTime()>seen).length,fb=$("fabn");fb.hidden=!nw;fb.textContent=nw>9?"9+":nw}
+function bOpen(){const d=$("drawer"),s=$("shade");d.hidden=false;s.hidden=false;requestAnimationFrame(()=>{d.classList.add("on");s.classList.add("on")});$("dname").textContent=S.name||"Guest";try{localStorage.setItem("bfqSeen",Date.now())}catch(e){}bLoad();clearInterval(bPoll);bPoll=setInterval(bLoad,20000);setTimeout(()=>$("dmsg").focus(),300)}
+function bClose(){const d=$("drawer"),s=$("shade");d.classList.remove("on");s.classList.remove("on");clearInterval(bPoll);setTimeout(()=>{d.hidden=true;s.hidden=true},350);$("fab").focus()}
+$("fab").onclick=bOpen;$("dclose").onclick=bClose;$("shade").onclick=bClose;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("drawer").hidden)bClose()});
+$("dkind").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;bKind=b.dataset.v;$("dkind").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("dclass").hidden=bKind!=="class";if(bKind==="class")$("dclass").focus()};
+$("dmsg").oninput=()=>{$("dcnt").textContent=$("dmsg").value.length+"/400";$("derr").textContent=""};
+$("dform").addEventListener("submit",async e=>{e.preventDefault();const err=$("derr");
+ const msg=$("dmsg").value.trim().replace(BAD,m=>"*".repeat(m.length)),cls=$("dclass").value.trim().replace(BAD,"***");
+ if(!bOn()){err.textContent="The board isn't switched on yet.";return}
+ if(msg.length<2){err.textContent="Write a message first.";return}
+ if(bKind==="class"&&!cls){err.textContent="Type which class you want a study game for.";$("dclass").focus();return}
+ const last=+(localStorage.getItem("bfqLast")||0);if(Date.now()-last<30000){err.textContent="Give it 30 seconds between posts.";return}
+ $("dpost").disabled=true;
+ try{const r=await fetch(BOARD.url+"/rest/v1/comments?select=id",{method:"POST",headers:{...bH(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({name:(S.name||"Guest").slice(0,30),kind:bKind,class_name:bKind==="class"?cls.slice(0,60):null,message:msg.slice(0,400)})});
+  if(!r.ok)throw new Error(r.status);const [row]=await r.json();
+  try{const m=JSON.parse(localStorage.getItem("bfqMine")||"[]");m.push(row.id);localStorage.setItem("bfqMine",JSON.stringify(m));localStorage.setItem("bfqLast",Date.now())}catch(x){}
+  $("dmsg").value="";$("dclass").value="";$("dcnt").textContent="0/400";toast("Posted! Thanks for the idea.");burst(40);await bLoad()}
+ catch(x){err.textContent="Couldn't post right now. Try again in a moment."}
+ $("dpost").disabled=false});
+bRender();bLoad();
 hud();drawAvatar();go("home");if(!S.name)gate();
 }
 </script>
