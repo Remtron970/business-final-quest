@@ -149,6 +149,29 @@ select{background:var(--bg);border:2px solid var(--line);font-weight:700;font-si
 input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
 .miss{border-top:2px solid var(--line);padding:12px 0}
 .combo{font-family:"Baloo 2";font-size:22px;color:var(--gold2);animation:pop .4s}
+.arep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.ah{font-size:24px;margin:28px 0 8px}
+.recs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.recs li{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:16px;padding:12px 14px;border-left:5px solid var(--gold)}
+.recs li span{flex:1 1 260px}
+.cols{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;height:170px;align-items:end}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3px}
+.col .cn{font-size:11px;font-weight:800;color:var(--mute);text-align:center;min-height:14px}
+.stk{display:flex;flex-direction:column;border-radius:6px 6px 3px 3px;overflow:hidden;min-height:3px;background:var(--line);animation:up .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes up{from{transform:scaleY(0)}}
+.cols.lab{height:auto;margin-top:6px;font-size:11px;color:var(--mute);font-weight:700;text-align:center}
+.cols.lab span{white-space:nowrap;overflow:visible}
+.fig{position:relative;height:230px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tl{stroke-dasharray:1;animation:draw 1.2s ease both}@keyframes draw{from{stroke-dashoffset:1}}
+.qmap{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+.qd{min-height:0;padding:0;aspect-ratio:1;border-radius:8px;font-size:11px;background:var(--bg);border:2px solid var(--line);color:var(--mute);transition:transform .15s}
+.qd:hover{transform:scale(1.15)}
+.qd.s3{background:var(--ok);border-color:var(--ok);color:#fff}.qd.s2{background:var(--mid);border-color:var(--mid);color:#3b2a00}.qd.s1{background:var(--bad);border-color:var(--bad);color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--mute);padding:8px 10px;border-bottom:2px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid var(--line)}
+.tbl td:nth-child(3),.tbl td:nth-child(4),.tbl th:nth-child(3),.tbl th:nth-child(4){text-align:right;white-space:nowrap}
+@media(max-width:600px){.arep{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.qmap{grid-template-columns:repeat(10,minmax(0,1fr))}.cols{gap:3px}.tbl{font-size:14px}.tbl td,.tbl th{padding:8px 4px}}
 .res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
 .res .ring{width:150px;height:150px}
 .res .ring div{color:var(--ink)}
@@ -341,7 +364,7 @@ const ITEMS={
  acc:[["None",0],["Glasses",0],["Cap",40],["Headphones",50],["Bow tie",40],["Shades",70],["Crown",150]],
  bg:[["Office",0],["City night",40],["Sunset",60],["Gold vault",120]]
 };
-const DEF={name:"",skin:1,hair:0,hairC:0,shirt:0,acc:0,bg:0,xp:0,coins:20,owned:{},hard:[],best:0,test:{i:0,ans:{}},qbest:0,qset:{n:10,t:20,topic:-1},hist:{}};
+const DEF={name:"",skin:1,hair:0,hairC:0,shirt:0,acc:0,bg:0,xp:0,coins:20,owned:{},hard:[],best:0,test:{i:0,ans:{}},qbest:0,qset:{n:10,t:20,topic:-1},hist:{},log:[],quizzes:[],tests:[]};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem("bfq1"));if(s)S={...S,...s,test:{i:0,ans:{},...(s.test||{})},qset:{...DEF.qset,...(s.qset||{})},hist:s.hist||{}}}catch(e){}
 if(Object.keys(S.test.ans).length&&!S.test.start)S.test.start=Date.now();
@@ -356,7 +379,7 @@ function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioCon
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1900)}
 function say(t){const b=$("bubble");b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),2200)}
 function floatTxt(el,t,col){if(!el||RM.matches)return;const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="float";f.textContent=t;f.style.left=(r.left+r.width/2)+"px";f.style.top=(r.top-6)+"px";if(col)f.style.color=col;document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
-function rec(qi,ok){const h=S.hist[qi]||[0,0];h[1]++;if(ok)h[0]++;S.hist[qi]=h}
+function rec(qi,ok,m,t0){const h=S.hist[qi]||[0,0];h[1]++;if(ok)h[0]++;S.hist[qi]=h;S.log.push({t:Date.now(),q:qi,ok:ok?1:0,m,ms:t0?Date.now()-t0:0});if(S.log.length>3000)S.log.splice(0,S.log.length-3000)}
 function reward(xp,c){const before=lvl();S.xp+=xp;S.coins+=c;if(lvl()>before){toast("Level up! You're now level "+lvl());burst(140);say("Level "+lvl()+"!")}save();hud()}
 function hud(){
  $("chips").innerHTML=`<span class="chip">Lv ${lvl()}</span><span class="chip" id="cc"><span class="coin"></span>${S.coins}</span>`;
@@ -425,23 +448,25 @@ const IC={
  study:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="14" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>`,
  quick:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,
  test:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/></svg>`,
+ stats:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
  char:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`};
 const PAGES={home:["Home"],study:["Study","Study mode","Flip through the questions at your own pace. Pick a topic, or study the pile of cards you're still learning.","#3b6fd8"],
  quick:["Quick quiz","Quick quiz","Pick how many questions and how much time you get, then race for a high score.","#e2543f"],
  test:["Real test","Real test","All 98 questions in order. Each answer locks the moment you pick it, and you find out right away if it's right.","#1f9d6b"],
+ stats:["Analytics","Your analytics","A personal report built from everything you have answered: accuracy, strong and weak topics, toughest questions and progress over time.","#7d4fc2"],
  char:["Character","Character","Make your character yours. Spend the coins you earn to unlock new styles.","#c98a07"]};
 function tabs(){$("tabs").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="tab ${mode===k?"on":""}" data-go="${k}" ${mode===k?'aria-current="page"':""}>${IC[k]}<span>${v[0]}</span></button>`).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(b.dataset.go)}});
 let TT=0;
-function go(m){mode=m;clearInterval(QZ.t);clearInterval(TT);tabs();const v=$("view"),P=PAGES[m];
+function go(m){mode=m;clearInterval(QZ.t);if(anRO){anRO.disconnect();anRO=null}clearInterval(TT);tabs();const v=$("view"),P=PAGES[m];
  v.innerHTML=m==="home"?"":`<div class="phead"><span class="ic" style="background:${P[3]}">${IC[m]}</span><div><h1>${P[1]}</h1><p>${P[2]}</p></div></div><div class="panel" id="panel"></div>`;
- ({home,study,quick,test,char:charPage})[m]();window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"});
+ ({home,study,quick,test,stats:analytics,char:charPage})[m]();window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"});
  const t=$("tabs").querySelector(".on");if(t)t.scrollIntoView({block:"nearest",inline:"center"})}
 function home(){const t=Object.keys(S.test.ans).length,c=Object.entries(S.test.ans).filter(([k,v])=>Q[k][2]===v).length,pct=t?Math.round(c/t*100):0,done=Math.round(t/98*100);
  const hist=Object.entries(S.hist).map(([k,v])=>[+k,v[0],v[1]]);
  $("view").innerHTML=`<div class="welcome"><svg class="sky" viewBox="0 0 600 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g fill="#fff">${[[300,90],[340,140],[390,60],[440,120],[480,30],[530,100],[570,70]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="${36+i%3*8}" height="${200-y}" rx="3"/>`).join("")}</g></svg><div><h1>Ready for the final, ${esc(S.name||"friend")}?</h1><p>${t?`You've answered ${t} of 98 on the real test with ${pct}% right. ${t<98?"Pick up where you left off.":"Retake it or drill the topics you missed."}`:"Start in Study mode to learn the answers, warm up with a Quick quiz, then take the Real test."}</p><div class="row"><button class="btn gold" data-go="${t?"test":"study"}">${t?(t<98?"Continue real test":"View test results"):"Start studying"}</button><button class="btn" style="background:#ffffff22" data-go="quick">Play a quick quiz</button></div></div>
  ${ringSVG(done,"test done","#f5b82e",1)}</div>
- <h2 class="sec">Pick a mode</h2><div class="modes">${[["study","Study mode","Flip cards with the answer and why. Filter by topic."],["quick","Quick quiz","Choose your question count and timer."],["test","Real test","All 98. Answers lock and grade instantly."],["char","Character","Change your look and unlock new styles."]].map(([k,n,d])=>`<button class="mode" data-go="${k}"><span class="ic" style="background:${PAGES[k][3]}">${IC[k]}</span><b>${n}</b><span>${d}</span></button>`).join("")}</div>
+ <h2 class="sec">Pick a mode</h2><div class="modes">${[["study","Study mode","Flip cards with the answer and why. Filter by topic."],["quick","Quick quiz","Choose your question count and timer."],["test","Real test","All 98. Answers lock and grade instantly."],["stats","Analytics","Your personal report and progress charts."],["char","Character","Change your look and unlock new styles."]].map(([k,n,d])=>`<button class="mode" data-go="${k}"><span class="ic" style="background:${PAGES[k][3]}">${IC[k]}</span><b>${n}</b><span>${d}</span></button>`).join("")}</div>
  <h2 class="sec">Your stats</h2><div class="stats"><div class="stat"><b data-count="${lvl()}">${lvl()}</b><span class="muted small">Level</span></div><div class="stat"><b data-count="${pct}" data-suf="%">${pct}%</b><span class="muted small">Real test score so far</span></div><div class="stat"><b data-count="${S.hard.length}">${S.hard.length}</b><span class="muted small">Cards you're still learning</span></div><div class="stat"><b data-count="${S.qbest}">${S.qbest}</b><span class="muted small">Quick quiz high score</span></div></div>
  <div class="panel" style="margin-top:20px">${hist.length?breakdown(hist,"Topic mastery").replace('margin:24px 0 4px','margin:0 0 4px'):`<h3 style="font-size:24px">Topic mastery</h3><p class="muted" style="margin:6px 0 0">Answer some questions in the Quick quiz or Real test and a chart of your strong and weak topics shows up here.</p>`}</div>
  <h2 class="sec">Game plan</h2><div class="panel"><ol class="steps"><li><div><b>Learn it.</b> <span class="muted">Go through Study mode once. Hit "Still learning" on anything you didn't know.</span></div></li><li><div><b>Drill it.</b> <span class="muted">Play Quick quizzes until you're getting combos. Missed questions show up more often.</span></div></li><li><div><b>Prove it.</b> <span class="muted">Take the Real test. Aim for 90% or higher, then study the topics in "What to work on".</span></div></li></ol><p class="muted small" style="margin:14px 0 0">Questions tagged "double-check" are ones where your textbook's exact wording matters. Confirm those with your notes.</p></div>`;
@@ -480,14 +505,14 @@ function quick(){const s=S.qset,pool=s.topic>-1?TOF.filter(x=>x===s.topic).lengt
  $("qGo").onclick=startQuick}
 function startQuick(){const s=S.qset;let pool=Q.map((_,i)=>i);if(s.topic>-1)pool=pool.filter(i=>TOF[i]===s.topic);pool.sort(()=>Math.random()-.5);const N=Math.min(s.n||pool.length,pool.length);
  const hard=S.hard.filter(i=>pool.includes(i)).sort(()=>Math.random()-.5).slice(0,Math.ceil(N*.4));
- QZ.set=[...new Set([...hard,...pool])].slice(0,N).sort(()=>Math.random()-.5);Object.assign(QZ,{i:0,score:0,combo:0,right:0,T:s.t,res:[]});nextQuick()}
-function nextQuick(){QZ.picked=undefined;QZ.left=QZ.T;drawQuick();clearInterval(QZ.t);if(!QZ.T)return;QZ.t=setInterval(()=>{QZ.left--;const b=$("tbar"),c=$("qclk");if(b){b.style.width=QZ.left/QZ.T*100+"%";b.parentNode.classList.toggle("low",QZ.left<=5)}if(c){c.textContent=QZ.left+"s";c.classList.toggle("low",QZ.left<=5)}if(QZ.left<=0){clearInterval(QZ.t);answerQuick(-1)}},1000)}
+ QZ.set=[...new Set([...hard,...pool])].slice(0,N).sort(()=>Math.random()-.5);Object.assign(QZ,{i:0,score:0,combo:0,right:0,logged:0,T:s.t,res:[]});nextQuick()}
+function nextQuick(){QZ.picked=undefined;QZ.shown=Date.now();QZ.left=QZ.T;drawQuick();clearInterval(QZ.t);if(!QZ.T)return;QZ.t=setInterval(()=>{QZ.left--;const b=$("tbar"),c=$("qclk");if(b){b.style.width=QZ.left/QZ.T*100+"%";b.parentNode.classList.toggle("low",QZ.left<=5)}if(c){c.textContent=QZ.left+"s";c.classList.toggle("low",QZ.left<=5)}if(QZ.left<=0){clearInterval(QZ.t);answerQuick(-1)}},1000)}
 function drawQuick(){const qi=QZ.set[QZ.i],N=QZ.set.length;$("panel").innerHTML=`<div class="row"><b>Question ${QZ.i+1} of ${N}</b><span class="sp"></span><span class="combo">${QZ.combo>1?"Combo x"+Math.min(4,QZ.combo):""}</span>${QZ.T?`<span class="clock ${QZ.left<=5?"low":""}" id="qclk">${QZ.left}s</span>`:""}<b>${QZ.score} pts</b></div>${QZ.T?`<div class="bar timer ${QZ.left<=5?"low":""}"><i id="tbar" style="width:${QZ.left/QZ.T*100}%"></i></div>`:`<div class="bar"><i style="width:${QZ.i/N*100}%"></i></div>`}${qHTML(qi,QZ.T?"Answer before the bar runs out":"No timer, take your time",QZ.picked)}${QZ.picked!==undefined?`<div class="row" style="margin-top:14px"><button class="btn ghost" id="qQuit">End quiz</button><span class="sp"></span><button class="btn gold" id="qNext">${QZ.i<N-1?"Next":"See results"}</button></div>`:""}`;
  document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>answerQuick(+b.dataset.o,b));if($("qNext")){$("qNext").onclick=()=>{QZ.i++;QZ.i<N?nextQuick():endQuick()};$("qQuit").onclick=endQuick;$("qNext").focus()}}
-function answerQuick(o,el){if(QZ.picked!==undefined)return;clearInterval(QZ.t);const qi=QZ.set[QZ.i],ok=o===Q[qi][2];QZ.picked=o;rec(qi,ok);QZ.res.push([qi,ok?1:0,1]);
+function answerQuick(o,el){if(QZ.picked!==undefined)return;clearInterval(QZ.t);const qi=QZ.set[QZ.i],ok=o===Q[qi][2];QZ.picked=o;rec(qi,ok,"q",QZ.shown);QZ.res.push([qi,ok?1:0,1]);
  if(ok){QZ.combo++;QZ.right++;const pts=(100+(QZ.T?Math.round(QZ.left/QZ.T*100):0))*Math.min(4,QZ.combo);QZ.score+=pts;if(QZ.combo>S.best)S.best=QZ.combo;floatTxt(el,"+"+pts+" pts");reward(10,2);if(QZ.combo%3===0)burst(50)}else{QZ.combo=0;if(!S.hard.includes(qi)){S.hard.push(qi)}save();hud()}
  react(ok);drawQuick();if(o===-1)toast("Time's up!")}
-function endQuick(){clearInterval(QZ.t);const N=QZ.res.length;if(!N)return quick();const nb=QZ.score>S.qbest,pct=Math.round(QZ.right/N*100),perfect=QZ.right===N&&N>=5;if(nb){S.qbest=QZ.score;save()}if(perfect)reward(50,20);if(pct>=80)burst(140);
+function endQuick(){clearInterval(QZ.t);const N=QZ.res.length;if(!N)return quick();const nb=QZ.score>S.qbest,pct=Math.round(QZ.right/N*100),perfect=QZ.right===N&&N>=5;if(nb){S.qbest=QZ.score}if(!QZ.logged){QZ.logged=1;S.quizzes.push({t:Date.now(),n:N,r:QZ.right,s:QZ.score})}save();if(perfect)reward(50,20);if(pct>=80)burst(140);
  $("panel").innerHTML=`<div class="res">${ringSVG(pct,"correct",pct>=80?"#1f9d6b":pct>=60?"#e8a317":"#e2543f")}<div><h2 style="font-size:34px">${perfect?"Perfect run!":pct>=80?"Great job!":pct>=60?"Solid work!":"Keep practicing!"}</h2><div class="stats" style="margin-bottom:0"><div class="stat"><b data-count="${QZ.right}" data-suf="/${N}">${QZ.right}/${N}</b><span class="muted small">Correct</span></div><div class="stat"><b data-count="${QZ.score}">${QZ.score}</b><span class="muted small">Points${nb?" (new high!)":""}</span></div><div class="stat"><b data-count="${QZ.right*2+(perfect?20:0)}" data-pre="+">+${QZ.right*2+(perfect?20:0)}</b><span class="muted small">Coins earned</span></div></div></div></div>
  ${breakdown(QZ.res,"How you did by topic")}<div class="row" style="margin-top:20px"><button class="btn gold" id="qAgain">Play again</button><button class="btn ghost" id="qSet">Change settings</button><button class="btn ghost" id="qStudy">Study my pile</button></div>`;
  countUp($("panel"));$("qAgain").onclick=startQuick;$("qSet").onclick=quick;$("qStudy").onclick=()=>{ST.pile="hard";ST.topic=-1;ST.i=0;go("study")}}
@@ -500,13 +525,13 @@ function test(){const T=S.test,p=$("panel"),n=Object.keys(T.ans).length,c=Object
   p.innerHTML=`<div class="set"><div><h3>Time limit for the whole test</h3><div class="seg" id="tL">${[0,15,30,45,60,90].map(o=>`<button data-v="${o}" class="${o===lim?"on":""}">${o?o+" min":"No limit"}</button>`).join("")}</div><p class="muted small" style="margin:6px 0 0">If time runs out, anything you haven't answered counts as missed. You can leave and come back; the clock keeps running.</p></div></div><div class="stats"><div class="stat"><b>98</b><span class="muted small">Questions</span></div><div class="stat"><b>${lim?lim+"m":"None"}</b><span class="muted small">Time limit</span></div><div class="stat"><b>+10</b><span class="muted small">XP per right answer</span></div></div><button class="btn gold" id="tGo">Start the test</button>`;
   $("tL").onclick=e=>{const b=e.target.closest("[data-v]");if(b){T.lim=+b.dataset.v;save();test()}};
   $("tGo").onclick=()=>{T.start=Date.now();T.dl=T.lim?T.start+T.lim*60000:0;save();test()};return}
- const qi=Math.min(T.i,97),picked=T.ans[qi];
+ const qi=Math.min(T.i,97),picked=T.ans[qi],shownAt=Date.now();
  p.innerHTML=`<div class="row"><b>${n} of 98 answered</b><span class="sp"></span><b style="color:var(--ok)">${c} right</b><b style="color:var(--bad)">${n-c} missed</b><span class="clock" id="tclk"></span></div><div class="bar"><i style="width:${n/98*100}%"></i></div>${qHTML(qi,`Question ${qi+1} of 98 · Your answer locks once you pick`,picked)}
  <div class="row" style="margin-top:14px"><button class="btn ghost" id="tPrev" ${qi===0?"disabled":""}>Previous</button><span class="sp"></span><button class="btn ghost" id="tEnd">${n===98?"See results":"Finish early"}</button><button class="btn ${picked!==undefined?"gold":"ghost"}" id="tNext" ${qi===97?"disabled":""}>Next</button></div>
  <details style="margin-top:16px"><summary class="muted" style="cursor:pointer;font-weight:800">Jump to a question</summary><div class="grid">${Q.map((_,i)=>{const a=T.ans[i];return `<button class="dot ${a===undefined?"":a===Q[i][2]?"ok":"bad"} ${i===qi?"cur":""}" data-j="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join("")}</div><button class="btn ghost small" id="tReset">Restart the test</button></details>`;
  const tick=()=>{const el=$("tclk");if(!el)return clearInterval(TT);if(T.dl){const left=T.dl-Date.now();el.textContent=fmt(left)+" left";el.classList.toggle("low",left<120000);if(left<=0){clearInterval(TT);toast("Time's up!");test()}}else el.textContent=fmt(Date.now()-T.start)};
  tick();TT=setInterval(tick,1000);
- document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>{if(T.ans[qi]!==undefined)return;const o=+b.dataset.o,ok=o===Q[qi][2];T.ans[qi]=o;rec(qi,ok);if(ok){floatTxt(b,"+10 XP");reward(10,2)}else{if(!S.hard.includes(qi))S.hard.push(qi);save();hud()}react(ok);test();$("tNext").focus()});
+ document.querySelectorAll("#panel .opt").forEach(b=>b.onclick=()=>{if(T.ans[qi]!==undefined)return;const o=+b.dataset.o,ok=o===Q[qi][2];T.ans[qi]=o;rec(qi,ok,"t",shownAt);if(ok){floatTxt(b,"+10 XP");reward(10,2)}else{if(!S.hard.includes(qi))S.hard.push(qi);save();hud()}react(ok);test();$("tNext").focus()});
  $("tPrev").onclick=()=>{T.i=qi-1;save();test()};$("tNext").onclick=()=>{T.i=qi+1;save();test()};
  $("tEnd").onclick=()=>{if(n===98){T.i=98;save();test()}else ask($("panel"),"Finish now?",`You have ${98-n} unanswered; they'll count as missed.`,"Finish",()=>{T.over=1;T.i=98;save();test()})};
  document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{T.i=+b.dataset.j;save();test()});
@@ -514,7 +539,7 @@ function test(){const T=S.test,p=$("panel"),n=Object.keys(T.ans).length,c=Object
 function ask(where,title,msg,yes,fn){const old=$("rz");if(old)old.remove();where.insertAdjacentHTML("afterbegin",`<div class="fb bad" id="rz" style="margin:0 0 14px"><b>${title}</b> ${msg}<div class="row" style="margin-top:8px"><button class="btn" style="background:var(--bad)" id="rzY">${yes}</button><button class="btn ghost" id="rzN">Cancel</button></div></div>`);$("rzY").onclick=fn;$("rzN").onclick=()=>$("rz").remove();$("rz").scrollIntoView({behavior:"smooth",block:"center"})}
 function testEnd(){const T=S.test,c=Object.entries(T.ans).filter(([k,v])=>Q[k][2]===v).length,n=Object.keys(T.ans).length,pct=Math.round(c/98*100),miss=Q.map((_,i)=>i).filter(i=>T.ans[i]!==Q[i][2]);
  if(!T.end){T.end=Date.now();save()}
- if(!T.paid){T.paid=1;reward(pct>=90?150:pct>=80?100:50,pct>=90?60:30);burst(160)}
+ if(!T.paid){T.paid=1;S.tests.push({t:Date.now(),c,n,pct,d:T.start?T.end-T.start:0});reward(pct>=90?150:pct>=80?100:50,pct>=90?60:30);burst(160)}
  $("panel").innerHTML=`<div class="res">${ringSVG(pct,"score",pct>=80?"#1f9d6b":pct>=60?"#e8a317":"#e2543f")}<div><h2 style="font-size:34px">${pct>=90?"Boss level! You're ready.":pct>=80?"Promotion earned!":pct>=70?"Getting there!":"Training continues!"}</h2><div class="stats" style="margin-bottom:0"><div class="stat"><b data-count="${c}" data-suf="/98">${c}/98</b><span class="muted small">Correct</span></div><div class="stat"><b data-count="${n-c}">${n-c}</b><span class="muted small">Missed</span></div>${n<98?`<div class="stat"><b data-count="${98-n}">${98-n}</b><span class="muted small">Unanswered</span></div>`:""}<div class="stat"><b>${T.start?fmt(T.end-T.start):"—"}</b><span class="muted small">Time used${T.lim?" of "+T.lim+"m":""}</span></div></div></div></div>
  ${breakdown(Q.map((_,i)=>[i,T.ans[i]===Q[i][2]?1:0,1]),"Your topic breakdown")}
  <div class="row" style="margin-top:20px"><button class="btn gold" id="eStudy">Study what I missed</button><button class="btn ghost" id="eRe">Retake the test</button></div>
@@ -522,6 +547,54 @@ function testEnd(){const T=S.test,c=Object.entries(T.ans).filter(([k,v])=>Q[k][2
  countUp($("panel"));
  $("eStudy").onclick=()=>{miss.forEach(i=>{if(!S.hard.includes(i))S.hard.push(i)});save();hud();ST.pile="hard";ST.topic=-1;ST.i=0;go("study")};
  $("eRe").onclick=()=>{S.test={i:0,ans:{},lim:T.lim};save();hud();test()}}
+
+// analytics
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" hr ago":new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+let anRO=null;
+function analytics(){const p=$("panel");if(anRO){anRO.disconnect();anRO=null}
+ const H=Object.entries(S.hist).map(([k,v])=>[+k,v[0],v[1]]),log=S.log;
+ if(!H.length){p.innerHTML=`<div style="text-align:center;padding:20px 0"><h2 style="font-size:30px">Your report is empty, ${esc(S.name||"friend")}</h2><p class="muted" style="max-width:46ch;margin:8px auto 18px">Answer questions in the Quick quiz or the Real test. This page then fills in with your accuracy, your strong and weak topics, your toughest questions and your progress over time.</p><div class="row" style="justify-content:center"><button class="btn gold" data-go="quick">Play a quick quiz</button><button class="btn ghost" data-go="test">Take the real test</button></div></div>`;return}
+ const tot=H.reduce((a,x)=>a+x[2],0),right=H.reduce((a,x)=>a+x[1],0),acc=Math.round(right/tot*100),seen=H.length;
+ const st=i=>{const h=S.hist[i];if(!h)return 0;const r=h[0]/h[1];return r>=.8?3:r>=.5?2:1};
+ const cnt=[0,0,0,0];Q.forEach((_,i)=>cnt[st(i)]++);
+ const days=[...new Set(log.map(x=>dkey(x.t)))];
+ let streak=0;{const d=new Date();if(!days.includes(dkey(d)))d.setDate(d.getDate()-1);while(days.includes(dkey(d))){streak++;d.setDate(d.getDate()-1)}}
+ const tm=log.filter(x=>x.ms>0&&x.ms<300000),avg=tm.length?Math.round(tm.reduce((a,x)=>a+x.ms,0)/tm.length/1000):0;
+ const tr=tm.filter(x=>x.ok),tw=tm.filter(x=>!x.ok),avR=tr.length?tr.reduce((a,x)=>a+x.ms,0)/tr.length/1000:0,avW=tw.length?tw.reduce((a,x)=>a+x.ms,0)/tw.length/1000:0;
+ const topics=TOP.map((t,ti)=>{let r=0,n=0;H.forEach(([q,rr,nn])=>{if(TOF[q]===ti){r+=rr;n+=nn}});return {ti,name:t[0],r,n,p:n?Math.round(r/n*100):-1}}).filter(x=>x.n);
+ const weak=topics.filter(x=>x.n>=2).sort((a,b)=>a.p-b.p)[0],best=topics.filter(x=>x.n>=2).sort((a,b)=>b.p-a.p)[0];
+ const recs=[];
+ if(weak&&weak.p<70)recs.push([`Your weakest topic is <b>${weak.name}</b> at ${weak.p}%. A few rounds of study there will raise your score the most.`,`<button class="btn ghost" data-topic="${weak.ti}">Study ${weak.name}</button>`]);
+ if(98-seen>0)recs.push([`You haven't tried <b>${98-seen}</b> of the 98 questions yet. They could show up on the final.`,`<button class="btn ghost" data-go="test">Go to the real test</button>`]);
+ if(S.hard.length)recs.push([`Your still-learning pile has <b>${S.hard.length}</b> card${S.hard.length>1?"s":""}. Clear it with flip cards.`,`<button class="btn ghost" id="aPile">Study my pile</button>`]);
+ if(avg>18)recs.push([`You take about <b>${avg}s</b> per question. Try a quiz with a 15-second timer to build speed.`,`<button class="btn ghost" data-go="quick">Quick quiz</button>`]);
+ if(avW&&avR&&avW>avR*1.4)recs.push([`You spend longer on questions you get wrong (${avW.toFixed(0)}s vs ${avR.toFixed(0)}s). If you're stuck, eliminate the "always" and "only" answers first.`,""]);
+ if(acc>=90&&seen===98)recs.push([`You're at ${acc}% across every question. Take a timed Real test to prove you're ready.`,`<button class="btn gold" data-go="test">Real test</button>`]);
+ if(!recs.length)recs.push([`You're doing great. Keep your streak going with a quick quiz each day.`,`<button class="btn ghost" data-go="quick">Quick quiz</button>`]);
+ const sum=acc>=85?"You're in great shape.":acc>=70?"You're getting there.":acc>=50?"You've got a solid start.":"Early days, keep going.";
+ // last 14 days
+ const D=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),l=log.filter(x=>dkey(x.t)===k);D.push({d,r:l.filter(x=>x.ok).length,w:l.filter(x=>!x.ok).length})}
+ const mx=Math.max(1,...D.map(x=>x.r+x.w));
+ const sess=[...S.quizzes.map(x=>({...x,k:"Quick quiz",p:Math.round(x.r/x.n*100),lbl:`${x.r}/${x.n}`})),...S.tests.map(x=>({...x,k:"Real test",p:x.pct,lbl:`${x.c}/98`}))].sort((a,b)=>a.t-b.t);
+ const tough=H.filter(x=>x[2]-x[1]>0).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1])||a[1]/a[2]-b[1]/b[2]).slice(0,5);
+ p.innerHTML=`<div class="arep"><div><h2 style="font-size:30px">${esc(S.name||"Your")}'s report</h2><p class="muted" style="margin:6px 0 0">${sum} You've answered ${tot} question${tot>1?"s":""} and got ${acc}% right.${best&&best.p>=80?` Your best topic is <b>${best.name}</b> (${best.p}%).`:""}</p></div>${ringSVG(acc,"accuracy",colFor(acc).includes("ok")?"#1f9d6b":acc>=60?"#e8a317":"#e2543f")}</div>
+ <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))"><div class="stat"><b data-count="${tot}">${tot}</b><span class="muted small">Answers given</span></div><div class="stat"><b data-count="${seen}" data-suf="/98">${seen}/98</b><span class="muted small">Questions tried</span></div><div class="stat"><b data-count="${cnt[3]}">${cnt[3]}</b><span class="muted small">Mastered (80%+)</span></div><div class="stat"><b data-count="${streak}">${streak}</b><span class="muted small">Day streak</span></div><div class="stat"><b data-count="${days.length}">${days.length}</b><span class="muted small">Days studied</span></div><div class="stat"><b>${avg?avg+"s":"—"}</b><span class="muted small">Avg time per answer</span></div></div>
+ <h3 class="ah">What to do next</h3><ul class="recs">${recs.slice(0,4).map(([t,b])=>`<li><span>${t}</span>${b}</li>`).join("")}</ul>
+ <h3 class="ah">Last 14 days</h3><p class="muted small" style="margin:0 0 8px">Answers per day: green is right, red is wrong.</p><div class="cols">${D.map((x,i)=>`<div class="col" title="${x.d.toLocaleDateString(undefined,{month:"short",day:"numeric"})}: ${x.r} right, ${x.w} wrong"><span class="cn">${x.r+x.w||""}</span><div class="stk" style="height:${(x.r+x.w)/mx*100}%;animation-delay:${i*.03}s"><i style="flex:${x.w};background:var(--bad)"></i><i style="flex:${x.r};background:var(--ok)"></i></div></div>`).join("")}</div><div class="cols lab">${D.map((x,i)=>`<span>${i%2&&i!==13?"":i===13?"Today":x.d.toLocaleDateString(undefined,{month:"numeric",day:"numeric"})}</span>`).join("")}</div>
+ <h3 class="ah">Score trend</h3>${sess.length>=2?`<p class="muted small" style="margin:0 0 8px">Your percent right in each quick quiz and real test, oldest to newest.</p><div class="fig"><svg id="trend" role="img" aria-label="Score trend"></svg></div>`:`<p class="muted">Finish ${2-sess.length} more quiz${sess.length?"":"zes"} or test${sess.length?"":"s"} to see your trend line.</p>`}
+ <h3 class="ah">Question map</h3><p class="muted small" style="margin:0 0 8px">Every question, 1 to 98. Tap one to study it.</p><div class="qmap">${Q.map((_,i)=>{const s=st(i),h=S.hist[i];return `<button class="qd s${s}" data-qd="${i}" title="Q${i+1}: ${h?`${h[0]}/${h[1]} right`:"not tried yet"}">${i+1}</button>`}).join("")}</div><div class="legend"><span style="--c:var(--ok)">Mastered ${cnt[3]}</span><span style="--c:var(--mid)">Shaky ${cnt[2]}</span><span style="--c:var(--bad)">Weak ${cnt[1]}</span><span style="--c:var(--line)">Not tried ${cnt[0]}</span></div>
+ ${breakdown(H,"Topic mastery")}
+ <h3 class="ah">Your toughest questions</h3>${tough.length?tough.map(([q,r,n])=>`<div class="miss"><div class="row" style="gap:8px"><span class="qnum">Question ${q+1}</span><span class="tag">${TOP[TOF[q]][0]}</span><span class="tag" style="color:var(--bad)">Missed ${n-r} of ${n}</span></div><b>${esc(Q[q][0])}</b><div style="color:var(--ok);font-weight:800">Answer: ${esc(Q[q][1][Q[q][2]])}</div><div class="muted small">${esc(Q[q][3])}</div></div>`).join(""):`<p class="muted">You haven't missed anything yet. Impressive!</p>`}
+ <h3 class="ah">Recent sessions</h3>${sess.length?`<table class="tbl"><thead><tr><th>When</th><th>Mode</th><th>Score</th><th>Result</th></tr></thead><tbody>${sess.slice(-8).reverse().map(x=>`<tr><td>${ago(x.t)}</td><td>${x.k}</td><td>${x.lbl}</td><td><b style="color:${colFor(x.p)}">${x.p}%</b></td></tr>`).join("")}</tbody></table>`:`<p class="muted">No finished quizzes or tests yet.</p>`}`;
+ countUp(p);
+ if($("aPile"))$("aPile").onclick=()=>{ST.pile="hard";ST.topic=-1;ST.i=0;go("study")};
+ p.querySelectorAll("[data-qd]").forEach(b=>b.onclick=()=>{ST.pile="all";ST.topic=-1;ST.i=+b.dataset.qd;ST.flip=false;go("study")});
+ const svg=$("trend");if(svg){const draw=()=>{const W=svg.clientWidth,Hh=svg.clientHeight,pl=34,pr=12,pt=12,pb=26,n=sess.length,x=i=>pl+(n>1?i/(n-1):.5)*(W-pl-pr),y=v=>pt+(1-v/100)*(Hh-pt-pb);
+  const pts=sess.map((s,i)=>[x(i),y(s.p)]),path=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("");
+  svg.innerHTML=`${[0,50,80,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" ${v===80?'stroke-dasharray="4 4"':""}/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}%</text>`).join("")}<text x="${W-pr}" y="${y(80)-5}" text-anchor="end" font-size="11" fill="var(--mute)">${W>420?"80% goal":""}</text><path d="${path} L${pts[n-1][0]} ${y(0)} L${pts[0][0]} ${y(0)}Z" fill="var(--teal)" opacity=".1"/><path class="tl" d="${path}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/>${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${sess[i].k==="Real test"?"var(--gold)":"var(--teal)"}" stroke="var(--panel)" stroke-width="2"><title>${sess[i].k}: ${sess[i].p}%</title></circle>`).join("")}<text x="${pl}" y="${Hh-6}" font-size="11" fill="var(--mute)">Oldest</text><text x="${W-pr}" y="${Hh-6}" text-anchor="end" font-size="11" fill="var(--mute)">Newest</text>`};
+  anRO=new ResizeObserver(draw);anRO.observe(svg)}}
+
 // character
 function charPage(){const p=$("panel");
  const sw=(arr,key)=>`<div class="items">${arr.map((c,i)=>`<button class="it ${S[key]===i?"sel":""}" data-k="${key}" data-i="${i}" aria-label="Color ${i+1}"><span class="sw" style="background:${c}"></span></button>`).join("")}</div>`;
